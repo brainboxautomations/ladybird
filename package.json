@@ -1,0 +1,21 @@
+{
+  "name": "qa-tool",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QA audit workspace for Claude Code: test websites and mobile apps without writing code.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-check.js --fix",
+    "status": "node scripts/status.js",
+    "stop": "node scripts/stop.js --all",
+    "dashboard": "node scripts/report.js dashboard"
+  },
+  "dependencies": {
+    "@playwright/mcp": "0.0.86",
+    "@playwright/test": "1.65.2",
+    "yaml": "2.9.1"
+  }
+}

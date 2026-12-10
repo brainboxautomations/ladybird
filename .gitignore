@@ -1,0 +1,20 @@
+node_modules/
+
+# Everything QA-specific stays on this computer only:
+# cloned projects, secrets (.env.qa), builds and results.
+workspace/*
+!workspace/.gitkeep
+
+# Live state: what is running right now, logs, browser output.
+.qa/*
+!.qa/.gitkeep
+
+# Generated from local results.
+dashboard.html
+
+# Secrets, wherever they end up.
+.env.qa
+*.env.qa
+
+.DS_Store
+Thumbs.db

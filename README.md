@@ -1,0 +1,153 @@
+# qa-tool
+
+Test websites (and soon phone apps) by chatting with Claude. You don't need
+to write or change any code.
+
+You pick a project, say where to test it, and Claude:
+downloads it → starts it → reads the code → clicks through it in a test
+browser → writes a report with screenshots → stops everything again.
+
+---
+
+## 1. One-time setup (about 15 minutes)
+
+You need three things on your computer:
+
+| What | Where to get it |
+|---|---|
+| **Claude desktop app** | https://claude.ai/download, then sign in |
+| **Node.js** (runs the helpers) | https://nodejs.org: download the **LTS** version and install with the default options |
+| **Git** (downloads projects) | **Mac:** open the Terminal app, type `xcode-select --install`, press Enter, and follow the pop-up. **Windows:** https://git-scm.com/download/win, default options |
+
+Then:
+
+1. Get the `qa-tool` folder onto your computer. Ask a developer, or download
+   it as a ZIP from where your team keeps it and unzip it, for example to your
+   Documents folder.
+2. Open the Claude app, go to **Code**, and choose the `qa-tool` folder.
+3. Type **`/qa-setup`** and press Enter. Claude checks everything and shows a
+   list:
+   - ✅ means ready
+   - ❌ means missing. Claude tells you exactly what to do, or offers to fix it for you.
+
+Claude may ask your permission before it runs some commands. For the helpers
+in this folder that's safe: choose **Allow**.
+
+> **Private projects:** the first time you add a project your company keeps
+> private, Git may ask you to sign in to GitHub or GitLab. Sign in with your
+> work account. If it says you don't have access, ask a developer to add you.
+
+---
+
+## 2. Testing something
+
+Type **`/qa`** and answer the questions. You click on the answers.
+
+1. **Which project?** Pick one, or choose *Add a new project* and paste its
+   GitHub or GitLab address.
+2. **Where?**
+   - *On this computer (local)*: Claude runs the project itself.
+   - *Staging*: the test version of the site that developers share.
+   - *Production (look-only)*: the live site real customers use. Claude
+     **only looks** here and never submits, buys, deletes or signs up.
+3. **What?** Click through the website, read the code for bugs, and/or run
+   the project's own automated tests.
+4. **How deep?** Full audit (20–40 min), quick smoke test (about 5 min), or
+   code review only.
+
+While it works you'll see short updates like *Installing… Starting the app…
+Testing login… Done.*
+
+When it finishes, Claude tells you how many issues it found and where the
+report is.
+
+**Shortcut for later:** `/qa shop --env staging --quick`
+
+### Adding a new project
+The first time, Claude works out what kind of project it is and checks the
+details with you in plain words (for example "It's a Next.js website.
+Is that right?"). It also asks for the staging and production addresses.
+
+If the project needs secret settings (API keys and similar), Claude asks
+for them **one at a time**. Ask the project's developers for them. Claude
+saves them on your computer only and never shows them again.
+
+---
+
+## 3. The report
+
+Each run creates a **report.html** you can open in any browser, even offline:
+
+- a summary of how many issues were found at each severity: critical, high, medium, low
+- filters by severity, category and platform
+- each issue with steps to reproduce, expected vs actual, and a screenshot
+- a **Copy as ticket** button. Paste the result straight into Jira, Linear and similar tools.
+- a **Download CSV** button for Excel or Google Sheets
+
+**dashboard.html** in the `qa-tool` folder lists every project and its
+latest reports.
+
+To rebuild a report after you've asked Claude to change something (for
+example "mark F003 as low" or "remove F007, it's not a bug"), type
+**`/qa-report`**.
+
+---
+
+## 4. Stopping things
+
+| Command | What it does |
+|---|---|
+| `/qa-status` | Shows what's running right now |
+| `/qa-exit` | Stops **everything** qa-tool started |
+| `/qa-exit shop` | Stops just one project |
+
+Claude stops the app automatically at the end of each `/qa` unless you said
+"keep it running". When you close Claude, everything is stopped too. If
+something was left over (for example after a crash), Claude tells you the
+next time you open it.
+
+---
+
+## 5. Safety rules (built in)
+
+- **The projects you test are never changed.** Claude can read their code
+  but can't edit, delete, commit or push anything.
+- **Production is look-only.** Submitting forms, logging in, buying,
+  paying, deleting, signing up and uploading are blocked on production
+  addresses, both in the chat and inside the test browser itself. Use
+  staging for those checks.
+- **Secrets stay secret.** They're stored in `workspace/<project>/.env.qa`
+  on your computer only. They're never shown in the chat or uploaded.
+
+---
+
+## 6. When something goes wrong
+
+Every error message ends with a 👉 telling you what to do next. Common ones:
+
+| Message | What to do |
+|---|---|
+| *I could not download the project* | Check the address. For private projects, ask for access. |
+| *The app needs a database…* | Test **staging** instead, or ask a developer how to run it locally. |
+| *A setting is missing* | Ask Claude to "check the project's settings" and get the value from a developer. |
+| *Port … is busy* | Type `/qa-exit`, then try again. |
+| Anything else | Copy the message to a developer, or try staging instead. |
+
+---
+
+## For developers maintaining qa-tool
+
+- Rules and tone for Claude: `CLAUDE.md`.
+- Slash commands: `.claude/skills/*/SKILL.md`. Checkers (subagents): `.claude/agents/*.md`.
+- Hooks (`.claude/hooks/`):
+  - `prod-guard.js` blocks risky browser actions and `curl` writes on production.
+  - `app-guard.js` keeps `workspace/*/app` read-only and secrets hidden.
+  - `session-start.js` warns about leftovers. `session-end.js` stops everything.
+- Network guard: `scripts/lib/net-guard.js` blocks POST/PUT/PATCH/DELETE to
+  production hosts (and from production pages). It's installed in the Playwright
+  MCP browser (`scripts/lib/mcp-init-page.js` via `scripts/config/playwright-mcp.json`)
+  and in generated tests (`scripts/lib/qa-fixture.js`). If the init page fails to
+  load, the MCP browser refuses to open pages, so it fails closed.
+- Helpers in `scripts/` are plain Node with one dependency (`yaml`) and work on Windows and macOS.
+- Live state: `.qa/running.json`. Logs: `.qa/logs/`. Both are git-ignored, as are `workspace/` and `dashboard.html`.
+- Phones: `scripts/platform.js` → `FEATURES` turns Android (phase 2) and iPhone (phase 3) on.

@@ -1,0 +1,43 @@
+# Registry of every project QA can test.
+# Claude fills this in when you add a project and confirms it with you.
+# You can edit it by hand too; keep the indentation as it is.
+#
+# Fields:
+#   name        short name, also the folder name in workspace/
+#   repo        git address to clone from
+#   branch      which branch to test (blank = the default branch)
+#   type        web | android | ios | mixed
+#   stack       what the project is built with (detected automatically)
+#   install     command that installs the project's dependencies
+#   start       command that starts it locally ({port} is filled in for you)
+#   port        preferred local port (a free one is picked if it's taken)
+#   urls        local / staging / prod addresses
+#   prod_extra_hosts  other production domains (API, payments) that must stay read-only
+#   app_id      android / ios app identifiers (phones, phase 2+)
+#   checks      which checks are on: e2e (click-through), code (code review), coverage (tests)
+#   test_command / coverage_command  the project's OWN test tools
+#   test_accounts_note  where to find test logins (never the passwords themselves)
+#   confirmed   true once QA has checked these details
+#
+# Example:
+#   - name: shop
+#     repo: https://github.com/acme/shop.git
+#     branch: main
+#     type: web
+#     stack: Next.js
+#     install: npm ci
+#     start: npm run dev -- -p {port}
+#     port: 3000
+#     urls:
+#       local: http://localhost:{port}
+#       staging: https://staging.shop.example.com
+#       prod: https://shop.example.com
+#     prod_extra_hosts: [api.shop.example.com]
+#     app_id: { android: "", ios: "" }
+#     checks: { e2e: true, code: true, coverage: true }
+#     test_command: npm test
+#     coverage_command: npx jest --coverage --coverageReporters=json-summary --coverageDirectory={out}
+#     test_accounts_note: "1Password vault 'QA', item 'Shop staging'"
+#     confirmed: true
+
+projects: []

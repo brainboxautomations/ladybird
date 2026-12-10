@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+'use strict';
+// /qa-status: what's running right now? Removes entries that already died.
+//   node scripts/status.js [--json] [--quiet]
+
+const c = require('./lib/common');
+const proc = require('./lib/proc');
+
+const args = c.parseArgs();
+
+const LABEL = {
+  'web-server': 'Website (local)',
+  'android-emulator': 'Android emulator',
+  'ios-simulator': 'iPhone simulator',
+  browser: 'Test browser',
+  process: 'Helper',
+};
+
+async function check(e) {
+  switch (e.type) {
+    case 'ios-simulator': {
+      const r = proc.run('xcrun', ['simctl', 'list', 'devices', 'booted']);
+      return r.ok && e.udid && r.out.includes(e.udid);
+    }
+    case 'android-emulator': {
+      const r = proc.run('adb', ['devices']);
+      return r.ok && r.out.includes(e.serial || 'emulator-');
+    }
+    default:
+      return proc.isAlive(e.pid) || (e.port ? await proc.isPortInUse(e.port) : false);
+  }
+}
+
+async function status() {
+  const data = c.loadRunning();
+  const alive = [];
+  const dead = [];
+  for (const e of data.entries) ((await check(e)) ? alive : dead).push(e);
+  if (dead.length) c.removeRunning(dead.map((e) => e.id));
+  return { alive, removed: dead.length };
+}
+
+if (require.main === module) {
+  status().then(({ alive, removed }) => {
+    if (args.json) return console.log(JSON.stringify({ running: alive, removed }, null, 2));
+    if (args.quiet) return;
+    if (!alive.length) {
+      console.log(`Nothing is running.${removed ? ` (Cleaned up ${removed} old entr${removed === 1 ? 'y' : 'ies'}.)` : ''}`);
+      return;
+    }
+    const rows = alive.map((e) => [e.project, LABEL[e.type] || e.type, e.url || e.serial || e.udid || '', c.friendlyTime(e.startedAt)]);
+    const head = ['Project', 'What', 'Address', 'Started'];
+    const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));
+    const line = (r) => '| ' + r.map((v, i) => String(v).padEnd(w[i])).join(' | ') + ' |';
+    console.log(line(head));
+    console.log('|' + w.map((n) => '-'.repeat(n + 2)).join('|') + '|');
+    rows.forEach((r) => console.log(line(r)));
+    console.log(`\n${alive.length} thing${alive.length === 1 ? ' is' : 's are'} running. Type /qa-exit to stop everything.`);
+    if (removed) console.log(`(Cleaned up ${removed} entr${removed === 1 ? 'y' : 'ies'} that had already stopped.)`);
+  });
+}
+
+module.exports = { status };

@@ -1,0 +1,21 @@
+---
+name: qa-setup
+description: Check that this computer has everything qa-tool needs (Node, Git, the test browser, and phone tools when available) and fix what can be fixed automatically. Prints a simple ✅ ready / ❌ missing checklist.
+---
+
+# /qa-setup
+
+1. Say "Checking this computer…" and run `node scripts/setup-check.js`.
+   (If even `node` is missing, the command fails: tell the QA to install the
+   LTS version from https://nodejs.org, then close and reopen the Claude app.)
+2. Show the checklist **as printed** (it already uses ✅ / ❌ and 👉 steps).
+3. If anything ❌ can be fixed automatically (qa-tool helpers, test browser), ask:
+   "Want me to fix what I can?" → "Yes, fix it" / "Not now".
+   On yes: `Installing…` then `node scripts/setup-check.js --fix` and show the new checklist.
+4. For things only the QA can install (Node, Git, Xcode, Android Studio), give
+   the exact 👉 steps from the checklist, one per line, nothing more.
+5. Finish with one line: "All set — type /qa to start." or
+   "Fix the ❌ items above, then run /qa-setup again."
+
+Never mention phone tools the computer can't use (no iPhone talk on
+Windows/Linux except "iPhone testing needs a Mac").
