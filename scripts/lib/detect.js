@@ -190,6 +190,28 @@ function guessAppIds(dir) {
       if (m && !ids.android) ids.android = m[1];
     } catch {}
   }
+  // Native iOS: PRODUCT_BUNDLE_IDENTIFIER in the Xcode project (first literal one,
+  // skipping test targets and $(VARIABLES)).
+  if (!ids.ios) {
+    for (const base of ['ios', '.']) {
+      let projects = [];
+      try {
+        projects = fs.readdirSync(path.join(dir, base)).filter((f) => f.endsWith('.xcodeproj'));
+      } catch {}
+      for (const proj of projects) {
+        try {
+          const t = fs.readFileSync(path.join(dir, base, proj, 'project.pbxproj'), 'utf8');
+          const all = [...t.matchAll(/PRODUCT_BUNDLE_IDENTIFIER\s*=\s*"?([\w.-]+)"?;/g)].map((m) => m[1]);
+          const id = all.find((x) => !/tests?$/i.test(x));
+          if (id) {
+            ids.ios = id;
+            break;
+          }
+        } catch {}
+      }
+      if (ids.ios) break;
+    }
+  }
   return ids;
 }
 

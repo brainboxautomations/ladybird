@@ -88,20 +88,6 @@ const caps = capabilities();
 const { FEATURES } = require('./platform');
 if (FEATURES.android) {
   const A = require('./lib/android');
-  const { maestroPath, maestroVersion } = require('./lib/maestro');
-
-  const javaOut = (() => {
-    const r = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 20000, shell: isWindows });
-    return r.status === 0 ? (r.stderr || r.stdout || '').split(/\r?\n/)[0] : '';
-  })();
-  const javaMajor = Number((javaOut.match(/version "(?:1\.)?(\d+)/) || [])[1] || 0);
-  add(
-    'Android',
-    'Java 17 or newer',
-    javaMajor >= 17,
-    javaOut ? javaOut.replace(/^.*version /, 'version ') : 'not found',
-    'Install "Temurin 17 LTS" from https://adoptium.net (default options), then reopen the Claude app.'
-  );
 
   const sdk = A.sdkRoot();
   add(
@@ -128,9 +114,25 @@ if (FEATURES.android) {
     'Either create a virtual phone (Android Studio → Device Manager → "+" → Pixel → Next → Finish), or plug in an Android phone with USB debugging on (Settings → About phone → tap "Build number" 7 times → Developer options → USB debugging).'
   );
 
+}
+if (FEATURES.android || (FEATURES.ios && isMac)) {
+  const { maestroPath, maestroVersion } = require('./lib/maestro');
+  const javaOut = (() => {
+    const r = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 20000, shell: isWindows });
+    return r.status === 0 ? (r.stderr || r.stdout || '').split(/\r?\n/)[0] : '';
+  })();
+  const javaMajor = Number((javaOut.match(/version "(?:1\.)?(\d+)/) || [])[1] || 0);
+  add(
+    'Phone tests (Android and iPhone)',
+    'Java 17 or newer',
+    javaMajor >= 17,
+    javaOut ? javaOut.replace(/^.*version /, 'version ') : 'not found',
+    'Install "Temurin 17 LTS" from https://adoptium.net (default options), then reopen the Claude app.'
+  );
+
   const maestro = maestroPath();
   add(
-    'Android',
+    'Phone tests (Android and iPhone)',
     'Maestro (runs phone tests)',
     !!maestro,
     maestro ? maestroVersion() || 'installed' : 'not found',
@@ -139,9 +141,31 @@ if (FEATURES.android) {
       : 'Open the Terminal app, paste:  curl -Ls "https://get.maestro.mobile.dev" | bash  and press Enter. Then close and reopen the Claude app.'
   );
 }
-if (caps.iphone) {
-  const xcode = cmd('xcodebuild', ['-version']);
-  add('iPhone', 'Xcode', !!xcode, xcode ? xcode.split('\n')[0] : 'not found', 'Install Xcode from the Mac App Store, open it once, and accept the license.');
+if (FEATURES.ios && isMac) {
+  const I = require('./lib/ios');
+  const x = I.xcodeInfo();
+  add(
+    'iPhone (simulator)',
+    'Xcode',
+    x.ok,
+    x.version || (x.devDir && !x.fullXcode ? 'only the command line tools are selected' : 'not found'),
+    x.version && !x.fullXcode
+      ? 'Open Xcode → Settings → Locations → "Command Line Tools": pick the Xcode version. Then type /qa-setup again.'
+      : /license/i.test(x.error || '')
+        ? 'Open Xcode once and click "Agree" on the license, then type /qa-setup again.'
+        : 'Install Xcode from the Mac App Store (it is large: allow an hour), open it once and let it finish. Then type /qa-setup again.'
+  );
+  const simOk = x.ok && I.simctlWorks();
+  const rts = simOk ? I.runtimes() : [];
+  add('iPhone (simulator)', 'iOS simulator system', rts.length > 0, rts.length ? rts.map((r) => r.name).join(', ') : 'none installed', 'Open Xcode → Settings → Components → click "Get" next to iOS. Then type /qa-setup again.');
+  const sims = rts.length ? I.devices().filter((d) => d.kind === 'iphone') : [];
+  add(
+    'iPhone (simulator)',
+    'An iPhone simulator',
+    sims.length > 0,
+    sims.length ? `${sims.length} available${sims.some((d) => d.booted) ? `, ${sims.filter((d) => d.booted).length} running` : ''}` : 'none yet',
+    'Open Xcode → Window → Devices and Simulators → Simulators → "+" → pick an iPhone → Create.'
+  );
 }
 
 // ---------- Output ----------

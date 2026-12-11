@@ -18,7 +18,7 @@ Arguments: `$ARGUMENTS`
 
 Report with the script's last line only, e.g.
 "Stopped 3 things. Nothing is running now."
-Virtual phones qa-tool started are shut down; phones and virtual phones the QA
+Virtual phones and iPhone simulators qa-tool started are shut down; ones the QA
 opened themselves are never stopped (say so if the QA asks why one is still open).
 If it says a port is still busy, add: "Something else on this computer is using
 that port — that's not from qa-tool, so I left it alone."

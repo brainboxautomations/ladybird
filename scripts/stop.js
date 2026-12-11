@@ -35,9 +35,14 @@ async function stopEntry(e, procs) {
       if (e.pid) await proc.killTree(e.pid);
       return true;
     }
-    case 'ios-simulator':
-      if (e.udid) proc.run('xcrun', ['simctl', 'shutdown', e.udid]);
+    case 'ios-simulator': {
+      // Only simulators qa-tool booted are in the list: ones the QA opened stay on.
+      const I = require('./lib/ios');
+      if (e.udid) I.shutdown(e.udid);
+      // Close the Simulator window too if we opened it and nothing else runs in it.
+      if (e.openedSimulatorApp && !I.devices().some((d) => d.booted)) I.quitSimulatorApp();
       return true;
+    }
     default: {
       await proc.killTree(e.pid);
       // Anything still holding the port that belongs to this project's folder

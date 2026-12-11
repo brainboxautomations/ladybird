@@ -7,7 +7,7 @@
 const { parseArgs, isMac, isWindows } = require('./lib/common');
 
 // Turn these on as the phases ship.
-const FEATURES = { android: true, ios: false };
+const FEATURES = { android: true, ios: true };
 
 function androidStatus() {
   const A = require('./lib/android');
@@ -21,6 +21,20 @@ function androidStatus() {
   return { ready: missing.length === 0, missing, devices: devices.filter((d) => d.ready).length, virtual_phones: avds.length };
 }
 
+function iosStatus() {
+  const I = require('./lib/ios');
+  const { maestroPath } = require('./lib/maestro');
+  const missing = [];
+  const x = I.xcodeInfo();
+  if (!x.ok) missing.push('Xcode');
+  else if (!I.simctlWorks()) missing.push('the simulator tools (open Xcode once)');
+  const sims = missing.length ? [] : I.devices().filter((d) => d.kind === 'iphone');
+  if (!missing.length && !I.runtimes().length) missing.push('an iOS simulator system (Xcode → Settings → Components)');
+  else if (!missing.length && !sims.length) missing.push('an iPhone simulator');
+  if (!maestroPath()) missing.push('Maestro');
+  return { ready: missing.length === 0, missing, simulators: sims.length, running: sims.filter((d) => d.booted).length };
+}
+
 function capabilities() {
   const osName = isMac ? 'macOS' : isWindows ? 'Windows' : 'Linux';
   const caps = {
@@ -28,7 +42,8 @@ function capabilities() {
     website: true,
     android: false,
     android_status: null,
-    iphone: FEATURES.ios && isMac,
+    iphone: false,
+    iphone_status: null,
     code_review: true,
     coverage: true,
     notes: [],
@@ -39,7 +54,12 @@ function capabilities() {
     if (!caps.android) caps.notes.push(`Android testing needs setup (missing: ${caps.android_status.missing.join(', ')}). Type /qa-setup.`);
   }
   if (!isMac) caps.notes.push('iPhone testing needs a Mac.');
-  if (isMac && !FEATURES.ios) caps.notes.push('iPhone (simulator) testing is coming in a later update.');
+  if (isMac && FEATURES.ios) {
+    caps.iphone_status = iosStatus();
+    caps.iphone = caps.iphone_status.ready;
+    if (!caps.iphone) caps.notes.push(`iPhone testing needs setup (missing: ${caps.iphone_status.missing.join(', ')}). Type /qa-setup.`);
+  }
+  if (caps.iphone) caps.notes.push('iPhone testing uses simulators on this Mac. Real iPhones are tested by hand.');
   return caps;
 }
 

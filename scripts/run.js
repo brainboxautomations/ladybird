@@ -2,7 +2,7 @@
 'use strict';
 // Result folders for audit runs.
 //
-//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android]
+//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android|ios]
 //   node scripts/run.js confirm-prod <run>   QA agreed: phone tests on production are navigation-only
 //   node scripts/run.js set-device <run> <device-id>
 //   node scripts/run.js latest <name>     path of the newest run
@@ -86,15 +86,21 @@ function newRun(name, opts) {
     code_version: commit ? { commit, subject, date } : null,
     folder: rel(dir),
   };
-  const phone = run.platforms.some((x) => x === 'android' || x === 'ios');
+  const phones = run.platforms.filter((x) => x === 'android' || x === 'ios');
+  if (phones.length > 1) {
+    c.fail('One run tests one kind of phone.', 'Make one run for Android and another for iPhone (I do this for you in /qa).');
+  }
+  if (phones[0] === 'ios' && !c.isMac) c.fail('iPhone testing needs a Mac.', 'Test the Android app or the website on this computer.');
+  const phone = phones[0] || '';
   if (phone) {
-    run.app_id = (p.app_id && (run.platforms.includes('android') ? p.app_id.android : p.app_id.ios)) || '';
+    run.phone_platform = phone;
+    run.app_id = (p.app_id && p.app_id[phone]) || '';
     run.prod_confirmed = false;
   }
   c.writeJson(path.join(dir, 'run.json'), run);
   // Tell the phone guard what is being tested (production = strict rules).
   if (phone) {
-    require('./lib/mobile-session').write({ project: p.name, environment: env, run: run.folder, app_id: run.app_id, prod_confirmed: false, device: opts.device || '' });
+    require('./lib/mobile-session').write({ project: p.name, platform: phone, environment: env, run: run.folder, app_id: run.app_id, prod_confirmed: false, device: opts.device || '' });
   }
   return { dir, run };
 }
@@ -157,7 +163,7 @@ if (require.main === module) {
       break;
     }
     default:
-      console.log('Use: new <name> --env local|staging|prod [--platforms web,android] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
+      console.log('Use: new <name> --env local|staging|prod [--platforms web,android|ios] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
   }
 }
 

@@ -229,7 +229,7 @@ function buildHtml(dir, run, findings) {
     run.depth && `Depth: ${esc(run.depth)}`,
     tests && `Automated tests: ${tests.passed} passed, ${tests.failed} failed`,
     run.app_id && `App: ${esc(run.app_id)}`,
-    phone && `Phone flows: ${phone.passed} passed, ${phone.failed} failed${phone.device ? ` (on ${esc(phone.device)})` : ''}`,
+    phone && `Phone flows: ${phone.passed} passed, ${phone.failed} failed${phone.device ? ` (on ${esc(phone.device_name || phone.device)})` : ''}`,
   ]
     .filter(Boolean)
     .join(' · ');

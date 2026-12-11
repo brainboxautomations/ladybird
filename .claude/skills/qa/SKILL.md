@@ -1,7 +1,7 @@
 ---
 name: qa
-description: Start a QA audit of a website or Android app project (add a new project, or test an existing one locally, on staging or on production). Asks a few multiple-choice questions, then installs, starts, tests, reports and stops everything. Shortcut - /qa <repo-or-name> [--env local|staging|prod] [--only e2e|code|coverage|android] [--quick] [--keep]
-argument-hint: "[repo-or-name] [--env local|staging|prod] [--only e2e|code|coverage|android] [--quick] [--keep]"
+description: Start a QA audit of a website, Android app or iPhone app project (add a new project, or test an existing one locally, on staging or on production). Asks a few multiple-choice questions, then installs, starts, tests, reports and stops everything. Shortcut - /qa <repo-or-name> [--env local|staging|prod] [--only e2e|code|coverage|android|ios] [--quick] [--keep]
+argument-hint: "[repo-or-name] [--env local|staging|prod] [--only e2e|code|coverage|android|ios] [--quick] [--keep]"
 ---
 
 # /qa — run an audit
@@ -13,7 +13,8 @@ Arguments given: `$ARGUMENTS`
 
 ## 0. Get ready (silently)
 - `node scripts/platform.js --json` → what this computer can test
-  (`caps.android` true = Android testing is ready here).
+  (`caps.android` / `caps.iphone` true = Android / iPhone testing is ready here;
+  `caps.iphone` is only ever true on a Mac).
 - `node scripts/status.js --quiet` → clears out dead entries.
 - If `node_modules/` is missing, say "One-time setup first…" and run
   `node scripts/setup-check.js --fix`.
@@ -28,34 +29,42 @@ then 3 and 4 together.
    - "On this computer (local)" — only if the project can start locally
      (websites only; not for projects without code)
    - "Staging" — only if `urls.staging` is set, otherwise offer "Staging (I'll give you the address)".
-     For an Android app, staging = a test build (APK) from the developers.
-   - "Production (look-only)" — explain: "the live site/app: I'll only look, never submit anything"
+     For a phone app, staging = a test build from the developers (Android: APK;
+     iPhone: a simulator build).
+   - "Production (look-only)" — explain: "the live site/app: I'll only look, never submit anything".
+     For iPhone, production means a simulator build of the live app (the
+     App Store app can't run on a simulator).
 3. **What should I test?** (multiSelect) — only what `platform.js` says is
    possible AND makes sense for the project type:
    - "The website (click through it)" → e2e (projects with a website)
    - "The Android app (tap through it)" → android — only if `caps.android` is
      true and the project is `android`/`mixed` (or has `app_id.android`)
+   - "The iPhone app (tap through it on a simulator)" → ios — only if
+     `caps.iphone` is true and the project is `ios`/`mixed` (or has `app_id.ios`)
    - "The code (read it for bugs)" → code (only projects with code)
    - "The project's own automated tests" → coverage (only if `test_command` is set and env is local)
-   Never mention iPhones (on Windows/Linux, if the QA asks: "iPhone testing needs
-   a Mac"). If the project is a phone app but `caps.android` is false, say what's
-   missing in one line and offer "/qa-setup" or "Check the code only".
+   On Windows/Linux never mention iPhones (if the QA asks: "iPhone testing needs
+   a Mac"). Real iPhones can't be automated: if asked, say "I test iPhone apps
+   on a simulator; on a real iPhone it's manual testing". If the project is a
+   phone app but the platform isn't ready, say what's missing in one line
+   (from `notes`) and offer "/qa-setup" or "Check the code only".
 4. **How deep?**
    - "Full audit" (recommended, ~20–40 min)
    - "Quick smoke test" (~5 min: does it load, do the main pages/screens work)
    - "Code review only" (no browser, no phone)
 
-Shortcut flags map directly: `--env`, `--only e2e|code|coverage|android` (comma
+Shortcut flags map directly: `--env`, `--only e2e|code|coverage|android|ios` (comma
 list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
 
 ## 2. New project (if "Add a new project" or an unknown repo/URL was given)
 1. Ask "Is there code for it?" → "Yes, here's the GitHub/GitLab address" /
-   "No — just the Android app (a build file or the Play Store app)".
+   "No — just the phone app (build files or the store app)".
 2. **With code:** `Downloading…` → `node scripts/project.js add <url> [--name x] [--branch b]`.
    If it fails, relay the 👉 next step.
    **Without code:** ask for a short name and, if known, the Play Store link
-   (the app id is the part after `id=`):
-   `node scripts/project.js add-app <name> [--android-id com.company.app]`.
+   (the Android app id is the part after `id=`). The iPhone app id is read
+   from its build later:
+   `node scripts/project.js add-app <name> [--android-id com.company.app] [--ios-id com.company.app]`.
 3. Explain what was detected in plain words and confirm with AskUserQuestion:
    "It's a Next.js website that starts with `npm run dev`. Is that right?"
    → "Yes, looks right" / "Something's wrong". Also ask for staging and
@@ -76,13 +85,16 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
   "I'll paste it" / "Skip it" / "Ask a developer later". If they paste it:
   `node scripts/env.js set <name> KEY "value"`, reply only "Saved." Never repeat the value.
 - If many (> 5) are missing, offer: "Paste them all at once" / "One at a time" / "Skip and test staging instead".
-- **Test account** (website on staging/prod, or the Android app): if log-in
+- **Test account** (website on staging/prod, or a phone app): if log-in
   journeys matter and `QA_TEST_EMAIL` / `QA_TEST_PASSWORD` are missing, ask for
   them the same way ("Skip — test without logging in" is always an option).
 
 ## 4. Prepare
 - Make the run folder: `node scripts/run.js new <name> --env <env> --depth <full|smoke|code> [--url <staging/prod url>] [--platforms web,android] --json`
-  → remember `dir`. Include `android` in `--platforms` when the Android app is tested.
+  → remember `dir`. Include `android` or `ios` in `--platforms` when a phone app
+  is tested. **One phone system per run**: if both Android and iPhone are
+  chosen, make two runs — the first with `web,android` (or just `android`), the
+  second with `--platforms ios` — and run sections 4a/4b and 5 for each.
 - **Local + website check:**
   - `Installing…` → `node scripts/install.js <name>`
   - `Starting the app…` → `node scripts/start.js <name> --json` → URL.
@@ -92,7 +104,7 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
     "Do a code review only" / "Stop here".
 - **Staging/prod website:** check the URL answers (`browser_navigate` in the
   web-tester is enough). For prod, remind once: "Production is look-only. I won't submit anything."
-- **Android app:** do section 4a.
+- **Android app:** do section 4a. **iPhone app:** do section 4b.
 
 ## 4a. Android: phone and app
 1. **Which phone?** `node scripts/android.js devices --json` and
@@ -126,13 +138,39 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
      On yes: `node scripts/run.js confirm-prod <dir>`.
 5. `Opening the app…` → `node scripts/android.js launch <name> --device <serial>`.
 
+## 4b. iPhone: simulator and app (Mac only)
+1. **Which simulator?** `node scripts/ios.js devices --json`. Ask with
+   AskUserQuestion (up to 3 + Other):
+   - "Start <name> (iOS <version>)" for simulators that are off — recommend
+     one that's off, so the QA's open simulators stay as they are
+   - "<name> (already open)" for running ones
+   Real iPhones are not an option (manual testing only).
+2. `Starting the iPhone simulator…` →
+   `node scripts/ios.js start-simulator <udid> --project <name> --json` → udid.
+   (It registers itself; one that was already open is reused and never stopped.
+   On some Macs it runs without a window: that's fine.)
+3. `node scripts/run.js set-device <dir> <udid>`.
+4. **The app** (staging and prod both need a build from the developers):
+   `node scripts/ios.js builds <name> --json`. Only `sim-app` builds work.
+   No usable build → explain where it goes and what to ask for: "Ask the
+   developers for an iPhone **simulator** build (the zipped `.app`), and put it
+   in `workspace/<name>/builds/`". An `.ipa` or a real-iPhone build: relay the
+   👉 text from `install`. Options: "I've added it" / "Test Android/website
+   instead" / "Stop here". Then `Installing the app…` →
+   `node scripts/ios.js install <name> --device <udid>`.
+   For **prod** (a simulator build of the live app) ask the same confirmation
+   as Android 4a step 4, then `node scripts/run.js confirm-prod <dir>`.
+5. `Opening the app…` → `node scripts/ios.js launch <name> --device <udid>`.
+
 ## 5. Audit (subagents)
 Pass each agent: project name, run folder `dir`, environment, base URL, depth.
 - **code** on → `code-auditor` first (it writes `notes/code-auditor-flows.md`
   that the testers use). Run `coverage-analyst` **in parallel** with it.
 - **e2e** on → then `web-tester`. (If code is off, it explores on its own.)
-- **android** on → `mobile-tester` (also pass the device serial and app id).
-  It can run **in parallel** with the web-tester: they use different tools.
+- **android** / **ios** on → `mobile-tester` (pass the platform, device id and
+  app id). It can run **in parallel** with the web-tester: they use different
+  tools. An Android and an iPhone mobile-tester can also run in parallel
+  (different devices and runs).
 - Smoke depth: tell agents "quick smoke: top 3 journeys, happy paths only".
 - Several projects at once: start each project's code-auditor/coverage-analyst
   in parallel (each has its own port and run folder); run web-testers one after
@@ -148,7 +186,7 @@ While they work, relay their short progress lines.
 
 ## 7. Clean up
 - Unless the QA said keep it running (`--keep` or asked): `node scripts/stop.js <name>`
-  (stops the app and a virtual phone qa-tool started for this project; phones
-  and virtual phones the QA opened themselves are left alone), then say
+  (stops the app and any virtual phone / iPhone simulator qa-tool started for
+  this project; ones the QA opened themselves are left alone), then say
   "Stopped the app. Nothing is running now." (use the script's last line).
 - If kept: "The app is still running at <url>. Type /qa-exit when you're done."

@@ -103,6 +103,21 @@ if (tool === 'Bash') {
       deny('Blocked: direct phone commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/android.js.');
     }
   }
+  // iPhone simulators: never wipe, delete, rename or shut them down directly
+  // (some may be the QA's own). qa-tool's scripts do the safe parts.
+  if (/\bsimctl\b[^;&|\n]*\b(erase|delete|shutdown|uninstall|unpair|rename|clone|create)\b/.test(cmd)) {
+    deny('Blocked: simulators are only started and stopped by qa-tool (node scripts/ios.js, node scripts/stop.js). Simulators the QA uses themselves must not be changed.');
+  }
+  if (/\badb(\.exe)?\b[^;&|\n]*\bemu\s+kill\b/.test(cmd)) {
+    deny('Blocked: stop virtual phones with node scripts/stop.js (it only stops the ones qa-tool started).');
+  }
+  // Raw simulator actions would bypass the phone guard when testing the live app.
+  if (/\bsimctl\b[^;&|\n]*\b(openurl|privacy|push|addmedia|pbcopy|keychain|location)\b/.test(cmd)) {
+    const ms = mobileSession();
+    if (!ms || ms.environment === 'prod') {
+      deny('Blocked: direct simulator commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/ios.js.');
+    }
+  }
   allow();
 }
 

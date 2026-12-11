@@ -275,7 +275,7 @@ function explainInstallError(out) {
       // Tell the current audit run (if it's for this project) which app it is.
       const S = require('./lib/mobile-session');
       const ms = S.read();
-      if (finalId && ms && ms.project === p.name && !ms.app_id) {
+      if (finalId && ms && ms.project === p.name && (ms.platform || 'android') === 'android' && !ms.app_id) {
         S.update({ app_id: finalId });
         if (ms.run) {
           const runFile = path.join(c.ROOT, ms.run, 'run.json');

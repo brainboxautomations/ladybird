@@ -45,15 +45,22 @@ if (run.environment === 'prod') {
 }
 
 // ----- Device -----
+const platform = run.phone_platform || ((run.platforms || []).includes('ios') ? 'ios' : 'android');
 let device = args.device;
 if (!device) {
-  const ready = A.devices().filter((d) => d.ready);
-  const ours = c.loadRunning().entries.filter((e) => e.type === 'android-emulator').map((e) => e.serial);
+  // Ready devices as ids: Android serials, or booted iPhone simulator udids.
+  const ready = platform === 'ios' ? require('./lib/ios').devices().filter((d) => d.booted).map((d) => d.udid) : A.devices().filter((d) => d.ready).map((d) => d.serial);
+  const ours = c.loadRunning().entries.filter((e) => e.type === (platform === 'ios' ? 'ios-simulator' : 'android-emulator')).map((e) => (platform === 'ios' ? e.udid : e.serial));
   const s = session.read();
   const chosen = run.device || (s && s.device);
-  device = (chosen && ready.find((d) => d.serial === chosen) && chosen) || (ready.length === 1 && ready[0].serial) || (ready.find((d) => ours.includes(d.serial)) || {}).serial;
+  device = (chosen && ready.includes(chosen) && chosen) || ready.find((d) => ours.includes(d)) || (ready.length === 1 && ready[0]);
 }
-if (!device) c.fail('I don\'t know which phone to use.', 'Connect one phone or start a virtual phone, or tell me which device to use.');
+if (!device) {
+  c.fail(
+    'I don\'t know which phone to use.',
+    platform === 'ios' ? 'Start an iPhone simulator (I can do that), or tell me which one to use.' : 'Connect one phone or start a virtual phone, or tell me which device to use.'
+  );
+}
 
 // ----- Run -----
 const outDir = path.join(dir, 'maestro-output');
@@ -67,13 +74,18 @@ const flowEnv = Object.entries(envFile).filter(([k]) => /^QA_/.test(k));
 const appId = run.app_id || (() => {
   try {
     const p = require('./lib/projects').getProject(run.project, { required: false });
-    return (p && p.app_id && p.app_id.android) || '';
+    return (p && p.app_id && p.app_id[platform]) || '';
   } catch {
     return '';
   }
 })();
 if (appId) flowEnv.push(['APP_ID', appId]);
-else c.fail('I don\'t know the app id yet.', 'Install the build first (node scripts/android.js install <project>), or save the id from the Play Store link.');
+else {
+  c.fail(
+    'I don\'t know the app id yet.',
+    platform === 'ios' ? 'Install the simulator build first (node scripts/ios.js install <project>).' : 'Install the build first (node scripts/android.js install <project>), or save the id from the Play Store link.'
+  );
+}
 
 const argv = ['test', '--udid', device, '--format', 'JUNIT', '--output', reportFile, '--test-output-dir', outDir, '--no-ansi'];
 for (const [k, v] of flowEnv) argv.push('-e', `${k}=${v}`);
@@ -86,7 +98,8 @@ const child = c.isWindows
   : spawn(bin, argv, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 const entry = c.addRunning({ project: run.project, type: 'process', pid: child.pid, command: 'Maestro phone flows', cwd: dir });
 
-console.log(`Running ${files.length} phone flow(s) on ${device}…`);
+const deviceName = platform === 'ios' ? (require('./lib/ios').devices().find((d) => d.udid === device) || {}).name || device : device;
+console.log(`Running ${files.length} phone flow(s) on ${deviceName}…`);
 let output = '';
 const secrets = flowEnv.map(([, v]) => v).filter((v) => v && v.length >= 4);
 const hide = (t) => secrets.reduce((acc, s) => acc.split(s).join('••••'), t);
@@ -171,6 +184,8 @@ child.on('exit', () => {
   }
   const summary = {
     device,
+    device_name: deviceName,
+    platform,
     ran_at: new Date().toISOString(),
     passed: flows.filter((f) => f.status === 'passed').length,
     failed: flows.filter((f) => f.status === 'failed').length,

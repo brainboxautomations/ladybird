@@ -5,7 +5,7 @@
 //   node scripts/project.js list [--json]
 //   node scripts/project.js show <name> [--json]
 //   node scripts/project.js add <git-url-or-folder> [--name x] [--branch b]
-//   node scripts/project.js add-app <name> [--android-id com.x.y]   phone app with no code (APK or store app only)
+//   node scripts/project.js add-app <name> [--android-id com.x.y] [--ios-id com.x.y]   phone app with no code (builds or store app only)
 //   node scripts/project.js detect <name> [--json]      re-detect the stack (doesn't save)
 //   node scripts/project.js set <name> <field> <value>   e.g. set shop urls.staging https://staging.shop.com
 //   node scripts/project.js confirm <name>              mark details as checked by QA
@@ -35,7 +35,7 @@ function nameFromRepo(repo) {
 function describe(p) {
   const lines = [];
   lines.push(`Project: ${p.name}`);
-  lines.push(`  Kind: ${{ web: 'Website', android: 'Android app', ios: 'iPhone app', mixed: 'Phone app (and maybe website)' }[p.type] || p.type}`);
+  lines.push(`  Kind: ${{ web: 'Website', android: 'Android app', ios: 'iPhone app', mixed: p.repo ? 'Phone app (and maybe website)' : 'Phone app (Android and/or iPhone)' }[p.type] || p.type}`);
   lines.push(`  Built with: ${p.stack || 'unknown'}`);
   lines.push(`  Code from: ${p.repo ? `${p.repo}${p.branch ? ` (branch ${p.branch})` : ''}` : 'no code (app builds only)'}`);
   const ids = p.app_id || {};
@@ -154,19 +154,25 @@ switch (action) {
     if (androidId && !/^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/.test(androidId)) {
       c.fail('That does not look like an Android app id.', 'It looks like com.company.app. In a Play Store link it is the part after "id=".');
     }
+    const iosId = args['ios-id'] ? String(args['ios-id']) : '';
+    if (iosId && !/^[A-Za-z][\w-]*(\.[\w-]+)+$/.test(iosId)) {
+      c.fail('That does not look like an iPhone app id.', 'It looks like com.company.app. A developer can tell you (it is the "Bundle Identifier").');
+    }
+    // Android only / iPhone only / both or not known yet.
+    const kind = androidId && !iosId ? 'android' : iosId && !androidId ? 'ios' : 'mixed';
     for (const sub of ['builds', 'results']) c.ensureDir(path.join(c.projectDir(pname), sub));
     const project = {
       name: pname,
       repo: '',
       branch: '',
-      type: 'android',
+      type: kind,
       stack: 'Phone app (no code)',
       install: '',
       start: '',
       port: null,
       urls: { local: '', staging: '', prod: '' },
       prod_extra_hosts: [],
-      app_id: { android: androidId, ios: '' },
+      app_id: { android: androidId, ios: iosId },
       checks: { e2e: true, code: false, coverage: false },
       test_command: '',
       coverage_command: '',
@@ -177,7 +183,7 @@ switch (action) {
     };
     P.saveProject(project);
     console.log(`Saved "${pname}" to the project list (not confirmed yet).`);
-    console.log(`Put app builds (APK files) in: ${path.join(c.projectDir(pname), 'builds')}\n`);
+    console.log(`Put app builds (Android APK, iPhone simulator .app/.zip) in: ${path.join(c.projectDir(pname), 'builds')}\n`);
     console.log(describe(project));
     break;
   }
@@ -230,5 +236,5 @@ switch (action) {
   }
 
   default:
-    console.log('Use: list | show <name> | add <git-url> | add-app <name> [--android-id x] | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
+    console.log('Use: list | show <name> | add <git-url> | add-app <name> [--android-id x] [--ios-id y] | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
 }

@@ -49,7 +49,7 @@ if (require.main === module) {
       console.log(`Nothing is running.${removed ? ` (Cleaned up ${removed} old entr${removed === 1 ? 'y' : 'ies'}.)` : ''}`);
       return;
     }
-    const rows = alive.map((e) => [e.project || '—', LABEL[e.type] || e.type, e.url || (e.avd ? `${e.avd.replace(/_/g, ' ')} (${e.serial})` : e.serial) || e.udid || e.command || '', c.friendlyTime(e.startedAt)]);
+    const rows = alive.map((e) => [e.project || '—', LABEL[e.type] || e.type, e.url || (e.avd ? `${e.avd.replace(/_/g, ' ')} (${e.serial})` : e.serial) || (e.udid && e.name ? `${e.name} (${e.udid.slice(0, 8)}…)` : e.udid) || e.command || '', c.friendlyTime(e.startedAt)]);
     const head = ['Project', 'What', 'Address', 'Started'];
     const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));
     const line = (r) => '| ' + r.map((v, i) => String(v).padEnd(w[i])).join(' | ') + ' |';

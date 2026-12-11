@@ -1,6 +1,6 @@
 # qa-tool
 
-Test websites and Android apps by chatting with Claude. You don't need
+Test websites, Android apps and iPhone apps by chatting with Claude. You don't need
 to write or change any code.
 
 You pick a project, say where to test it, and Claude:
@@ -41,8 +41,18 @@ in this folder that's safe: choose **Allow**.
 | **Android Studio** (gives the phone tools and virtual phones) | https://developer.android.com/studio. Install, open it once and let it finish setting up. Then **Device Manager → +** → pick a phone (e.g. Pixel) → Next → Finish. |
 | **Maestro** (taps through the app) | **Mac:** in the Terminal app: `curl -fsSL "https://get.maestro.mobile.dev" \| bash`. **Windows:** see https://docs.maestro.dev (it needs Java 17+, which Android Studio includes). |
 
-Type **`/qa-setup`** again: the Android lines should all be ✅. iPhone
-testing comes in a later version (and will need a Mac).
+Type **`/qa-setup`** again: the Android lines should all be ✅.
+
+### For iPhone apps (Mac only, optional)
+
+| What | Where to get it |
+|---|---|
+| **Xcode** (gives the iPhone simulators) | Mac App Store. It's large, so allow an hour. Open it once, agree to the license, and when it offers iOS, click **Get**. |
+| **Maestro** | Same as for Android above. |
+
+iPhone apps are tested on a **simulator** (a virtual iPhone on your Mac).
+Real iPhones can't be driven automatically, so they're manual testing.
+On Windows, iPhone testing isn't possible: it needs a Mac.
 
 > **Private projects:** the first time you add a project your company keeps
 > private, Git may ask you to sign in to GitHub or GitLab. Sign in with your
@@ -56,14 +66,14 @@ Type **`/qa`** and answer the questions. You click on the answers.
 
 1. **Which project?** Pick one, or choose *Add a new project* and paste its
    GitHub or GitLab address. For an app without code (just a build file or
-   the Play Store app), choose *No code — just the Android app*.
+   a store app), choose *No code — just the phone app*.
 2. **Where?**
    - *On this computer (local)*: Claude runs the project itself.
    - *Staging*: the test version of the site that developers share.
    - *Production (look-only)*: the live site real customers use. Claude
      **only looks** here and never submits, buys, deletes or signs up.
-3. **What?** Click through the website, tap through the Android app, read
-   the code for bugs, and/or run the project's own automated tests.
+3. **What?** Click through the website, tap through the Android or iPhone
+   app, read the code for bugs, and/or run the project's own automated tests.
 4. **How deep?** Full audit (20–40 min), quick smoke test (about 5 min), or
    code review only.
 
@@ -97,6 +107,20 @@ saves them on your computer only and never shows them again.
   Claude asks you to confirm first, then only looks around (and logs in with
   the test account if you gave one). It never buys, posts, deletes or
   changes settings.
+
+### Testing an iPhone app (Mac only)
+- **Which simulator?** Claude lists the iPhone simulators on your Mac and
+  starts one (under a minute). On some Macs it runs without a window: that's
+  normal, screenshots still show everything. Simulators you already had open
+  are never closed.
+- **The app:** ask the developers for an iPhone **simulator build** (a zipped
+  `.app` file). An `.ipa` file is for real iPhones and won't work. Put it in
+  `workspace/<project>/builds/`.
+- **Production:** the App Store app can't run on a simulator, so production
+  means a simulator build of the live app from the developers. Same rules as
+  Android: Claude asks first, then only looks around.
+- If an app is on both Android and iPhone, Claude tests them one after the
+  other and you get one report for each.
 
 ---
 
@@ -162,6 +186,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 | *Port … is busy* | Type `/qa-exit`, then try again. |
 | *…is a Play Store upload file (AAB)* | Ask the developers for an **APK** instead. |
 | *The virtual phone did not start* | Open Android Studio → Device Manager and start it there once to see what's wrong. |
+| *…is a build for real iPhones (.ipa)* | Ask the developers for an iPhone **simulator** build (zipped `.app`). |
 | *The device is too busy to answer* | A new virtual phone keeps setting itself up for a few minutes. Wait 2–3 minutes and try again. |
 | *Tap "Allow" on the "Allow USB debugging?" pop-up* | Unlock the phone and tap Allow (tick "Always allow"). |
 | Anything else | Copy the message to a developer, or try staging instead. |
@@ -174,7 +199,8 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 - Slash commands: `.claude/skills/*/SKILL.md`. Checkers (subagents): `.claude/agents/*.md`.
 - Hooks (`.claude/hooks/`):
   - `prod-guard.js` blocks risky browser actions and `curl` writes on production; for phones it
-    blocks Maestro Cloud, raw `maestro test` and risky `adb` commands, locks flows to the chosen
+    blocks Maestro Cloud, raw `maestro test`, risky `adb` commands and wiping/deleting/shutting down
+    simulators (`simctl`), locks flows to the chosen
     device, and on production lets only flows that pass `scripts/lib/flow-guard.js` run (after the QA confirmed).
   - `app-guard.js` keeps `workspace/*/app` read-only and secrets hidden.
   - `session-start.js` warns about leftovers. `session-end.js` stops everything.
@@ -185,8 +211,9 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
   load, the MCP browser refuses to open pages, so it fails closed.
 - Helpers in `scripts/` are plain Node with one dependency (`yaml`) and work on Windows and macOS.
 - Live state: `.qa/running.json`. Logs: `.qa/logs/`. Both are git-ignored, as are `workspace/` and `dashboard.html`.
-- Phones: `scripts/platform.js` → `FEATURES` turns Android (on) and iPhone (phase 3) on.
+- Phones: `scripts/platform.js` → `FEATURES` turns Android and iPhone (Mac only) on.
   Android helpers: `scripts/android.js` (devices, virtual phones, install, launch, screenshot),
-  `scripts/run-flows.js` (runs Maestro flows, writes `mobile-summary.json`), Maestro MCP via
+  `scripts/run-flows.js` (runs Maestro flows, writes `mobile-summary.json`), iPhone helpers:
+  `scripts/ios.js` + `scripts/lib/ios.js` (`xcrun simctl`; never erases/deletes simulators), Maestro MCP via
   `scripts/mcp/maestro-mcp.js`. The current phone test lives in `.qa/mobile-session.json`.
   Risky button words: `scripts/lib/risky.js`.
