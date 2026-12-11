@@ -44,6 +44,8 @@ function capabilities() {
     android_status: null,
     iphone: false,
     iphone_status: null,
+    // Guided testing: the QA taps on their own phone (any phone, any computer).
+    guided: true,
     code_review: true,
     coverage: true,
     notes: [],
@@ -53,13 +55,13 @@ function capabilities() {
     caps.android = caps.android_status.ready;
     if (!caps.android) caps.notes.push(`Android testing needs setup (missing: ${caps.android_status.missing.join(', ')}). Type /qa-setup.`);
   }
-  if (!isMac) caps.notes.push('iPhone testing needs a Mac.');
+  if (!isMac) caps.notes.push('Automatic iPhone testing needs a Mac. On your own iPhone I can guide you while you tap.');
   if (isMac && FEATURES.ios) {
     caps.iphone_status = iosStatus();
     caps.iphone = caps.iphone_status.ready;
     if (!caps.iphone) caps.notes.push(`iPhone testing needs setup (missing: ${caps.iphone_status.missing.join(', ')}). Type /qa-setup.`);
   }
-  if (caps.iphone) caps.notes.push('iPhone testing uses simulators on this Mac. Real iPhones are tested by hand.');
+  if (caps.iphone) caps.notes.push('iPhone apps run automatically on simulators on this Mac. On a real iPhone I guide you while you tap.');
   return caps;
 }
 

@@ -90,7 +90,7 @@ if (tool === 'Bash') {
     deny('Run generated tests with: node scripts/run-tests.js <run-folder>  (it adds the production guard).');
   }
   // Phone flows must go through the guarded runner; no Maestro Cloud uploads.
-  if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*(test|record)\b/.test(cmd)) {
+  if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*(test|record)\b/.test(cmd) && !/\s(--help|-h)(\s|$)/.test(cmd)) {
     deny('Run phone flows with: node scripts/run-flows.js <run-folder>  (it checks them and keeps the live app safe).');
   }
   if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*cloud\b/.test(cmd)) {

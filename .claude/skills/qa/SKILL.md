@@ -16,6 +16,9 @@ Arguments given: `$ARGUMENTS`
   (`caps.android` / `caps.iphone` true = Android / iPhone testing is ready here;
   `caps.iphone` is only ever true on a Mac).
 - `node scripts/status.js --quiet` → clears out dead entries.
+- `node scripts/devices.js show --json` → which phones the QA has. If no
+  answers are saved yet (`profile: null`), do the **/qa-devices** steps first
+  (`.claude/skills/qa-devices/SKILL.md`), then continue here.
 - If `node_modules/` is missing, say "One-time setup first…" and run
   `node scripts/setup-check.js --fix`.
 
@@ -30,22 +33,29 @@ then 3 and 4 together.
      (websites only; not for projects without code)
    - "Staging" — only if `urls.staging` is set, otherwise offer "Staging (I'll give you the address)".
      For a phone app, staging = a test build from the developers (Android: APK;
-     iPhone: a simulator build).
+     iPhone simulator: a simulator build; own iPhone: TestFlight).
    - "Production (look-only)" — explain: "the live site/app: I'll only look, never submit anything".
-     For iPhone, production means a simulator build of the live app (the
-     App Store app can't run on a simulator).
+     On an iPhone simulator, production means a simulator build of the live
+     app (the App Store app can't run on a simulator). In guided testing on
+     the QA's own phone it's simply the store app.
 3. **What should I test?** (multiSelect) — only what `platform.js` says is
    possible AND makes sense for the project type:
    - "The website (click through it)" → e2e (projects with a website)
    - "The Android app (tap through it)" → android — only if `caps.android` is
      true and the project is `android`/`mixed` (or has `app_id.android`)
-   - "The iPhone app (tap through it on a simulator)" → ios — only if
+   - "The iPhone app on a simulator (automatic)" → ios — only if
      `caps.iphone` is true and the project is `ios`/`mixed` (or has `app_id.ios`)
+   - "The iPhone app on my iPhone (I guide, you tap)" → ios-guided — if the
+     saved answers say they have an iPhone and the project is a phone app
+     (any computer)
+   - Android on their own phone is automatic ("The Android app") once it's
+     connected; offer "…on my Android phone (I guide, you tap)" → android-guided
+     only if they ask or connecting doesn't work.
    - "The code (read it for bugs)" → code (only projects with code)
    - "The project's own automated tests" → coverage (only if `test_command` is set and env is local)
-   On Windows/Linux never mention iPhones (if the QA asks: "iPhone testing needs
-   a Mac"). Real iPhones can't be automated: if asked, say "I test iPhone apps
-   on a simulator; on a real iPhone it's manual testing". If the project is a
+   On Windows/Linux, iPhone means guided testing only: never offer simulators
+   (if asked: "Automatic iPhone testing needs a Mac; I can guide you on your
+   iPhone instead"). If the project is a
    phone app but the platform isn't ready, say what's missing in one line
    (from `notes`) and offer "/qa-setup" or "Check the code only".
 4. **How deep?**
@@ -53,7 +63,7 @@ then 3 and 4 together.
    - "Quick smoke test" (~5 min: does it load, do the main pages/screens work)
    - "Code review only" (no browser, no phone)
 
-Shortcut flags map directly: `--env`, `--only e2e|code|coverage|android|ios` (comma
+Shortcut flags map directly: `--env`, `--only e2e|code|coverage|android|ios|ios-guided|android-guided` (comma
 list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
 
 ## 2. New project (if "Add a new project" or an unknown repo/URL was given)
@@ -111,9 +121,11 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
    `node scripts/android.js avds --json`. Ask with AskUserQuestion:
    - each ready device: "<model> (virtual phone)" / "<model> (your phone)"
    - "Start a virtual phone: <AVD name>" (first one, Other = another name)
-   - "I'll plug in a phone" → explain in 3 lines: Settings → About phone → tap
-     "Build number" 7 times; Settings → Developer options → turn on "USB
-     debugging"; plug in and tap "Allow" on the phone. Then check `devices` again.
+   - "Connect my Android phone" → follow /qa-devices step 3 (cable or Wi-Fi,
+     `node scripts/devices.js watch-android` / `wifi-pair`), then list again.
+     If the saved answers say they connect over Wi-Fi and the phone isn't
+     listed, say: "Wi-Fi debugging switched off (it does after a restart):
+     let's pair again" and do the Wi-Fi steps.
    A device that isn't ready: relay its `problem` text as the next step.
 2. Starting a virtual phone: `Starting the virtual phone… (1–3 minutes)` →
    `node scripts/android.js start-emulator <avd> --project <name> --json` → serial.
@@ -161,6 +173,12 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
    For **prod** (a simulator build of the live app) ask the same confirmation
    as Android 4a step 4, then `node scripts/run.js confirm-prod <dir>`.
 5. `Opening the app…` → `node scripts/ios.js launch <name> --device <udid>`.
+
+## 4c. Guided testing (ios-guided / android-guided)
+Follow `.claude/skills/qa/guided-testing.md` (in this folder). It uses its own
+run folder (`--mode manual`). Do it **after** the automatic checkers have been
+started, so they work in the background while the QA taps; if code is on,
+wait for the code-auditor's notes first to build a better checklist.
 
 ## 5. Audit (subagents)
 Pass each agent: project name, run folder `dir`, environment, base URL, depth.

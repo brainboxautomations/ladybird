@@ -83,10 +83,17 @@ add(
   ''
 );
 
-// ---------- Phones (phase 2/3) ----------
+// ---------- Phones ----------
 const caps = capabilities();
 const { FEATURES } = require('./platform');
-if (FEATURES.android) {
+// Skip phone tools the QA said they don't need (/qa-devices answers).
+const prof = require('./lib/common').readJson(path.join(ROOT, '.qa', 'devices.json'), null);
+const needAndroid = FEATURES.android && (!prof || prof.phones.android || prof.virtual.android);
+const needIphoneSim = FEATURES.ios && isMac && (!prof || prof.virtual.iphone);
+const skipped = [];
+if (FEATURES.android && !needAndroid) skipped.push('Android (you said you don\'t test Android apps)');
+if (FEATURES.ios && isMac && !needIphoneSim) skipped.push('iPhone simulators (you said you don\'t want them)');
+if (needAndroid) {
   const A = require('./lib/android');
 
   const sdk = A.sdkRoot();
@@ -115,7 +122,7 @@ if (FEATURES.android) {
   );
 
 }
-if (FEATURES.android || (FEATURES.ios && isMac)) {
+if (needAndroid || needIphoneSim) {
   const { maestroPath, maestroVersion } = require('./lib/maestro');
   const javaOut = (() => {
     const r = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 20000, shell: isWindows });
@@ -141,7 +148,7 @@ if (FEATURES.android || (FEATURES.ios && isMac)) {
       : 'Open the Terminal app, paste:  curl -Ls "https://get.maestro.mobile.dev" | bash  and press Enter. Then close and reopen the Claude app.'
   );
 }
-if (FEATURES.ios && isMac) {
+if (needIphoneSim) {
   const I = require('./lib/ios');
   const x = I.xcodeInfo();
   add(
@@ -184,6 +191,7 @@ for (const c of checks) {
   console.log(`  ${c.ok ? '✅' : '❌'} ${c.name}${c.detail ? ` — ${c.detail}` : ''}`);
   if (!c.ok && c.fix) console.log(`     👉 ${c.fix}`);
 }
+if (skipped.length) console.log(`\nNot checked: ${skipped.join('; ')}. Type /qa-devices to change that.`);
 if (caps.notes.length) console.log("\n" + caps.notes.map((n) => `ℹ️  ${n}`).join("\n"));
 const missing = checks.filter((c) => !c.ok);
 console.log(missing.length ? `\n${missing.length} thing(s) missing. Follow the 👉 steps above.` : '\nAll set. Type /qa to start testing.');

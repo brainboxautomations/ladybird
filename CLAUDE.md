@@ -15,8 +15,11 @@ code here, and neither will you inside the projects you test.
 - **Every error says what to do next.** Never end on "it failed".
 - Ask questions with the AskUserQuestion tool (multiple choice, 2–4 options),
   one or two at a time. Put the recommended option first.
-- Never show options this computer can't do (see `node scripts/platform.js`).
-  On Windows/Linux, only ever mention iPhones to say "iPhone testing needs a Mac".
+- Never show options this computer or the QA can't do (see
+  `node scripts/platform.js` and `node scripts/devices.js show`; the QA's
+  phones are asked once by /qa-devices). Never ask which computer they use:
+  it's detected. On Windows/Linux iPhones are **guided testing** only
+  ("Automatic iPhone testing needs a Mac; I can guide you on your iPhone").
 
 ## Hard rules
 
@@ -51,9 +54,13 @@ code here, and neither will you inside the projects you test.
    uninstall apps or clear data. Install builds only with
    `node scripts/android.js install` / `node scripts/ios.js install`.
    iPhone testing is simulator-only (real iPhones are manual testing).
-6. **Leave nothing running.** At the end of `/qa`, stop the app with
+6. **Guided testing reports only what the QA saw.** When the QA taps on
+   their own phone, findings come from their answers and screenshots, never
+   from guesses. Never connect to a phone they didn't plug in or pair
+   themselves.
+7. **Leave nothing running.** At the end of `/qa`, stop the app with
    `node scripts/stop.js <name>` unless the QA said "keep it running".
-7. Don't invent findings. Each finding needs evidence: a file and line, or a
+8. Don't invent findings. Each finding needs evidence: a file and line, or a
    URL plus steps that reproduce it, ideally with a screenshot.
 
 ## Where things are
@@ -69,6 +76,8 @@ workspace/<name>/results/<YYYY-MM-DD_HHMM>_<env>/
     parts/<agent>.json   each checker's findings (merged into findings.json)
     notes/<agent>.md     plain-language notes (shown in the report)
     screenshots/  tests/ (Playwright .spec.ts and Maestro .yaml phone flows)
+    inbox/        guided testing: the QA drops phone screenshots here
+.qa/devices.json         the QA's answers: which phones they have, how they connect
 dashboard.html           index of all projects and latest reports
 ```
 
@@ -77,6 +86,9 @@ dashboard.html           index of all projects and latest reports
 | Need | Command |
 |---|---|
 | What can this computer test | `node scripts/platform.js --json` |
+| Which phones the QA has | `node scripts/devices.js show\|save [--json]` |
+| Connect an Android phone | `node scripts/devices.js watch-android` (cable) · `wifi-pair <ip:port> <code>` · `wifi-connect <ip:port>` |
+| Guided testing screenshots | `node scripts/manual.js inbox <run> [--open]` · `attach <run> <file> <short-name>` |
 | Setup checklist (+ `--fix`) | `node scripts/setup-check.js` |
 | Projects | `node scripts/project.js list\|show\|add\|set\|confirm\|update <name>` |
 | Phone app without code | `node scripts/project.js add-app <name> [--android-id com.x.y] [--ios-id com.x.y]` |
@@ -86,7 +98,7 @@ dashboard.html           index of all projects and latest reports
 | Stop | `node scripts/stop.js <name>` or `--all` |
 | What's running | `node scripts/status.js` |
 | Free port | `node scripts/ports.js free 3000` |
-| New results folder | `node scripts/run.js new <name> --env local\|staging\|prod --depth full\|smoke\|code [--url …] [--platforms web,android\|ios]` (one phone system per run) |
+| New results folder | `node scripts/run.js new <name> --env local\|staging\|prod --depth full\|smoke\|code [--url …] [--platforms web,android\|ios] [--mode manual]` (one phone system per run; `manual` = guided) |
 | Phone: choose device / confirm prod | `node scripts/run.js set-device <run> <serial>` · `confirm-prod <run>` |
 | Android devices | `node scripts/android.js devices\|avds [--json]` |
 | Start a virtual phone | `node scripts/android.js start-emulator <avd> --project <name>` |
@@ -117,7 +129,7 @@ Each checker writes `parts/<agent>.json` — a JSON array of findings:
   "actual": "The page reloads with no message",
   "suggested_fix": "Short, concrete suggestion for the developer",
   "screenshot": "screenshots/login-empty-email.png",
-  "found_by": "code-auditor | coverage-analyst | web-tester | mobile-tester"
+  "found_by": "code-auditor | coverage-analyst | web-tester | mobile-tester | qa-manual"
 }
 ```
 
@@ -140,6 +152,8 @@ validation. **low**: cosmetic, typos, minor polish.
 - **mobile-tester** — taps through the Android or iPhone app on the chosen
   device or simulator (Maestro MCP), saves screenshots and `.yaml` flows, runs
   them with `run-flows.js`.
+- **Guided testing** (not a subagent: you do it with the QA, step by step) —
+  `.claude/skills/qa/guided-testing.md`. Findings in `parts/qa-manual.json`.
 
 Only **one web-tester at a time** can use the shared test browser, and one
 mobile-tester per device. A web-tester and a mobile-tester can run together. For several

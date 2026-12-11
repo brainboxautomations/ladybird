@@ -22,6 +22,7 @@ const args = c.parseArgs();
 const dir = resolveRun(args._[0]);
 const run = c.readJson(path.join(dir, 'run.json'), {});
 const testsDir = path.join(dir, 'tests');
+if (run.mode === 'manual') c.fail('This is a guided run: you tap on your own phone, so there are no automatic flows to run.', 'Carry on with the guided steps, or start a new run on a virtual phone/simulator.');
 
 const bin = maestroPath();
 if (!bin) c.fail('Maestro (the phone test runner) is not installed.', 'Type /qa-setup and follow the 👉 steps for Android.');

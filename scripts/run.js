@@ -2,7 +2,7 @@
 'use strict';
 // Result folders for audit runs.
 //
-//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android|ios]
+//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android|ios] [--mode manual]
 //   node scripts/run.js confirm-prod <run>   QA agreed: phone tests on production are navigation-only
 //   node scripts/run.js set-device <run> <device-id>
 //   node scripts/run.js latest <name>     path of the newest run
@@ -90,7 +90,11 @@ function newRun(name, opts) {
   if (phones.length > 1) {
     c.fail('One run tests one kind of phone.', 'Make one run for Android and another for iPhone (I do this for you in /qa).');
   }
-  if (phones[0] === 'ios' && !c.isMac) c.fail('iPhone testing needs a Mac.', 'Test the Android app or the website on this computer.');
+  // Guided (manual) testing: the QA taps on their own phone, Claude guides.
+  // No device automation, so it works for iPhones on any computer.
+  const manual = String(opts.mode || '') === 'manual';
+  if (manual) run.mode = 'manual';
+  if (phones[0] === 'ios' && !c.isMac && !manual) c.fail('Automatic iPhone testing needs a Mac.', 'Choose guided testing on your own iPhone instead (I guide, you tap).');
   const phone = phones[0] || '';
   if (phone) {
     run.phone_platform = phone;
@@ -99,7 +103,8 @@ function newRun(name, opts) {
   }
   c.writeJson(path.join(dir, 'run.json'), run);
   // Tell the phone guard what is being tested (production = strict rules).
-  if (phone) {
+  // Guided runs drive nothing, so they don't touch the phone session.
+  if (phone && !manual) {
     require('./lib/mobile-session').write({ project: p.name, platform: phone, environment: env, run: run.folder, app_id: run.app_id, prod_confirmed: false, device: opts.device || '' });
   }
   return { dir, run };
@@ -135,7 +140,9 @@ if (require.main === module) {
       run.prod_confirmed = true;
       run.prod_confirmed_at = new Date().toISOString();
       c.writeJson(path.join(dir, 'run.json'), run);
-      require('./lib/mobile-session').update({ project: run.project, environment: 'prod', run: run.folder, app_id: run.app_id || '', prod_confirmed: true });
+      if (run.mode !== 'manual') {
+        require('./lib/mobile-session').update({ project: run.project, environment: 'prod', run: run.folder, app_id: run.app_id || '', prod_confirmed: true });
+      }
       console.log('Confirmed: on the live app I will only navigate and use the test account.');
       break;
     }
@@ -163,7 +170,7 @@ if (require.main === module) {
       break;
     }
     default:
-      console.log('Use: new <name> --env local|staging|prod [--platforms web,android|ios] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
+      console.log('Use: new <name> --env local|staging|prod [--platforms web,android|ios] [--mode manual] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
   }
 }
 

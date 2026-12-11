@@ -64,6 +64,24 @@ On Windows, iPhone testing isn't possible: it needs a Mac.
 
 Type **`/qa`** and answer the questions. You click on the answers.
 
+The very first time, Claude also asks **which phones you have** (an Android
+phone, an iPhone, or none) and helps you connect them. It remembers your
+answers and only offers what you can really test. To change them later (new
+phone, new computer), type **`/qa-devices`**.
+
+### Connecting your phone
+- **Android phone, with a cable:** Claude walks you through turning on
+  *Developer options* and *USB debugging* (tap *Build number* 7 times), then
+  tells you when it can see your phone ✅.
+- **Android phone, over Wi‑Fi** (Android 11+, no cable): on the phone open
+  *Developer options → Wireless debugging → Pair device with pairing code*
+  and type the address and the 6-digit code into the chat. After the phone
+  restarts you pair again; it takes a minute.
+- **iPhone:** a real iPhone can't be controlled automatically. Instead
+  Claude **guides you**: it tells you what to tap, you say what happened and
+  send screenshots, and Claude writes the report. This works on Windows too.
+  On a Mac, iPhone apps can also be tested automatically on a simulator.
+
 1. **Which project?** Pick one, or choose *Add a new project* and paste its
    GitHub or GitLab address. For an app without code (just a build file or
    a store app), choose *No code — just the phone app*.
@@ -122,6 +140,17 @@ saves them on your computer only and never shows them again.
 - If an app is on both Android and iPhone, Claude tests them one after the
   other and you get one report for each.
 
+### Guided testing (your own phone)
+Claude gives you short steps one at a time ("Step 3 of 12: tap Log in
+without an email. What happens?") and you answer *As expected*, *Something's
+wrong* or *I couldn't do this step*. When something's wrong, take a
+screenshot and put it in the folder Claude opens for you:
+- iPhone → Mac: AirDrop it to the Mac, drag it into the folder.
+- iPhone → Windows: send it to yourself (Mail, OneDrive, WhatsApp), save it, drag it in.
+- Android: copy it over the cable (Pictures → Screenshots) or send it to yourself.
+
+You can take a break any time; Claude picks up where you left off.
+
 ---
 
 ## 3. The report
@@ -144,10 +173,11 @@ example "mark F003 as low" or "remove F007, it's not a bug"), type
 
 ---
 
-## 4. Stopping things
+## 4. Other commands (and stopping things)
 
 | Command | What it does |
 |---|---|
+| `/qa-devices` | Change which phones you have and connect them |
 | `/qa-status` | Shows what's running right now |
 | `/qa-exit` | Stops **everything** qa-tool started (virtual phones you opened yourself are left alone) |
 | `/qa-exit shop` | Stops just one project |
@@ -186,6 +216,8 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 | *Port … is busy* | Type `/qa-exit`, then try again. |
 | *…is a Play Store upload file (AAB)* | Ask the developers for an **APK** instead. |
 | *The virtual phone did not start* | Open Android Studio → Device Manager and start it there once to see what's wrong. |
+| *Pairing did not work* (Wi‑Fi) | Phone and computer on the same Wi‑Fi (not a guest network), open the pairing pop-up again (the code changes), try once more. |
+| *I could not see your phone* (cable) | Use a cable that carries data, check USB debugging is on, tap Allow on the phone. On Windows some phones need their USB driver. |
 | *…is a build for real iPhones (.ipa)* | Ask the developers for an iPhone **simulator** build (zipped `.app`). |
 | *The device is too busy to answer* | A new virtual phone keeps setting itself up for a few minutes. Wait 2–3 minutes and try again. |
 | *Tap "Allow" on the "Allow USB debugging?" pop-up* | Unlock the phone and tap Allow (tick "Always allow"). |
