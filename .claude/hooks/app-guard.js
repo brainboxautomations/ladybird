@@ -54,7 +54,7 @@ if (/^\s*node\s+(\.\/)?scripts[\\/][\w-]+\.js\b/.test(cmd) && !/[;&|`]|\$\(/.tes
 
 if (mentionsApp) {
   // git commands that change the project or its history.
-  if (/\bgit\b[^;&|]*\b(commit|push|add|rm|mv|reset|rebase|merge|checkout|switch|restore|stash|clean|cherry-pick|revert|tag|am|apply|pull|config|branch\s+-[dDmM]|remote\s+(add|set-url|remove))\b/.test(cmd)) {
+  if (/\bgit\b[^;&|\n]*\b(commit|push|add|rm|mv|reset|rebase|merge|checkout|switch|restore|stash|clean|cherry-pick|revert|tag|am|apply|pull|config|branch\s+-[dDmM]|remote\s+(add|set-url|remove))\b/.test(cmd)) {
     deny(READ_ONLY_MSG + ' (To get the latest code use: node scripts/project.js update <name>.)');
   }
   // Deleting, moving or rewriting files.
@@ -72,6 +72,7 @@ if (mentionsApp) {
 }
 
 // Never push anything anywhere from a QA session.
-if (/\bgit\b[^;&|]*\bpush\b/.test(cmd)) deny('Blocked: QA sessions never push code.');
+// (Only a real "git … push" command, not "git" and "push" on different lines.)
+if (/(^|[;&|\n(`]|\$\()\s*git(\s+[^\s;&|]+)*?\s+push\b/.test(cmd)) deny('Blocked: QA sessions never push code.');
 
 allow();

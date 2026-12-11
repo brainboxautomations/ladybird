@@ -21,40 +21,81 @@
       "Grep",
       "Write(workspace/*/results/**)",
       "Edit(workspace/*/results/**)",
-      "mcp__playwright"
+      "mcp__playwright",
+      "mcp__maestro__list_devices",
+      "mcp__maestro__inspect_screen",
+      "mcp__maestro__take_screenshot",
+      "mcp__maestro__cheat_sheet",
+      "mcp__maestro__run",
+      "Write(workspace/*/builds/**)"
     ],
     "deny": [
       "Edit(workspace/*/app/**)",
       "Write(workspace/*/app/**)",
-      "Read(workspace/*/.env.qa)"
+      "Read(workspace/*/.env.qa)",
+      "mcp__maestro__run_on_cloud",
+      "mcp__maestro__open_maestro_viewer"
     ]
   },
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright",
+    "maestro"
+  ],
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.js\"", "timeout": 30 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.js\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "SessionEnd": [
       {
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-end.js\"", "timeout": 60 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-end.js\"",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__playwright__.*|Bash",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prod-guard.js\"", "timeout": 15 }]
+        "matcher": "mcp__playwright__.*|mcp__maestro__.*|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prod-guard.js\"",
+            "timeout": 15
+          }
+        ]
       },
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read|Bash",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/app-guard.js\"", "timeout": 15 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/app-guard.js\"",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "mcp__playwright__.*",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prod-guard.js\"", "timeout": 15 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prod-guard.js\"",
+            "timeout": 15
+          }
+        ]
       }
     ]
   }

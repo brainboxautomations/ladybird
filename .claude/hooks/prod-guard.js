@@ -10,6 +10,11 @@
 // even if something slips past this hook.
 //
 // PostToolUse on browser tools only records the page the browser is on.
+//
+// PHONES (Maestro): on production only navigation-only flows run, typing is
+// limited to test-account settings, and the QA must confirm first. Flows are
+// checked by scripts/lib/flow-guard.js. If we don't know which app/place is
+// being tested (.qa/mobile-session.json missing), production rules apply.
 
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +31,14 @@ const STATE = path.join(ROOT, '.qa', 'browser-state.json');
 const input = readInput();
 const tool = String(input.tool_name || '');
 const ti = input.tool_input || {};
+
+function mobileSession() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(ROOT, '.qa', 'mobile-session.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
 
 function readState() {
   try {
@@ -52,8 +65,7 @@ const BLOCK_MSG = (what, project) =>
   `Blocked: ${what} on the PRODUCTION site${project ? ` of "${project}"` : ''}. Production is look-only: no submitting forms, buying, paying, deleting, signing up or logging in. ` +
   'Use staging for anything that changes data, or check it manually with a test account.';
 
-const RISKY =
-  /\b(submit|send|save|buy|purchase|pay|payment|checkout|check[\s-]?out|order|subscribe|sign[\s-]?up|register|create (an )?account|join|delete|remove|destroy|erase|cancel|unsubscribe|confirm|book|reserve|donate|transfer|withdraw|deposit|apply|post|publish|upload|log[\s-]?in|sign[\s-]?in|update|add to (cart|bag|basket)|complete|finish|reset|verify|accept|agree|claim|redeem|refund|archive|deactivate|close account)\b/i;
+const { RISKY_WEB: RISKY } = require(path.join(ROOT, 'scripts', 'lib', 'risky.js'));
 
 // ---------- Bash: block changing requests to production ----------
 if (tool === 'Bash') {
@@ -76,6 +88,53 @@ if (tool === 'Bash') {
   // Generated tests must go through the guarded runner.
   if (/playwright(\.cmd)?\s+test\b/.test(cmd) && /results[\\/]/.test(cmd)) {
     deny('Run generated tests with: node scripts/run-tests.js <run-folder>  (it adds the production guard).');
+  }
+  // Phone flows must go through the guarded runner; no Maestro Cloud uploads.
+  if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*(test|record)\b/.test(cmd)) {
+    deny('Run phone flows with: node scripts/run-flows.js <run-folder>  (it checks them and keeps the live app safe).');
+  }
+  if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*cloud\b/.test(cmd)) {
+    deny('Maestro Cloud is not set up for qa-tool. Phone tests run on this computer.');
+  }
+  // Raw adb taps/typing would bypass the phone guard when testing the live app.
+  if (/\badb(\.exe)?\b[^;&|]*\bshell\b[^;&|]*\b(input|am\s+(start|broadcast)|content\s+(insert|update|delete)|pm\s+clear)\b/.test(cmd) || /\badb(\.exe)?\b[^;&|]*\b(uninstall|emu\s+sms)\b/.test(cmd)) {
+    const ms = mobileSession();
+    if (!ms || ms.environment === 'prod') {
+      deny('Blocked: direct phone commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/android.js.');
+    }
+  }
+  allow();
+}
+
+// ---------- Maestro MCP (phones) ----------
+if (tool.startsWith('mcp__maestro__')) {
+  const action = tool.replace('mcp__maestro__', '');
+  if (/cloud/.test(action)) deny('Maestro Cloud is not set up for qa-tool. Phone tests run on this computer.');
+  if (action !== 'run') allow(); // list_devices, inspect_screen, take_screenshot, cheat_sheet: look-only
+  const ms = mobileSession();
+  // Only the device chosen for this test: the QA may have their own phones
+  // or emulators connected that qa-tool must not touch.
+  if (ms && ms.device && ti.device_id && ti.device_id !== ms.device) {
+    deny(`This test uses the device ${ms.device}. Run phone flows only there (other connected devices may be personal ones).`);
+  }
+  const isProd = !ms || ms.environment === 'prod';
+  if (!isProd) allow();
+  if (!ms) deny('Start the phone test from /qa first (so I know which app and which place you are testing). Until then, phone actions follow the strict live-app rules.');
+  if (!ms.prod_confirmed) deny('Phone tests on the LIVE app need the QA\'s OK first: ask them, then run node scripts/run.js confirm-prod <run>.');
+  let problems;
+  try {
+    const guard = require(path.join(ROOT, 'scripts', 'lib', 'flow-guard.js'));
+    const runDir = ms.run ? path.join(ROOT, ms.run) : ROOT;
+    const root = path.join(runDir, 'tests');
+    if (ti.yaml) problems = guard.lintText(ti.yaml, { root, baseDir: root });
+    else if (Array.isArray(ti.files)) problems = guard.lintFiles(ti.files.map((f) => path.resolve(ROOT, f)), { root });
+    else if (ti.dir) problems = guard.lintDir(path.resolve(ROOT, ti.dir), { root });
+    else problems = ['nothing to run'];
+  } catch (e) {
+    deny('I could not check this phone flow, so it was not run on the live app. Type /qa-setup to repair the helpers.');
+  }
+  if (problems.length) {
+    deny('Blocked on the LIVE app (navigation and test-account log in only):\n- ' + problems.slice(0, 8).join('\n- '));
   }
   allow();
 }

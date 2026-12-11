@@ -5,6 +5,7 @@
 //   node scripts/project.js list [--json]
 //   node scripts/project.js show <name> [--json]
 //   node scripts/project.js add <git-url-or-folder> [--name x] [--branch b]
+//   node scripts/project.js add-app <name> [--android-id com.x.y]   phone app with no code (APK or store app only)
 //   node scripts/project.js detect <name> [--json]      re-detect the stack (doesn't save)
 //   node scripts/project.js set <name> <field> <value>   e.g. set shop urls.staging https://staging.shop.com
 //   node scripts/project.js confirm <name>              mark details as checked by QA
@@ -36,7 +37,10 @@ function describe(p) {
   lines.push(`Project: ${p.name}`);
   lines.push(`  Kind: ${{ web: 'Website', android: 'Android app', ios: 'iPhone app', mixed: 'Phone app (and maybe website)' }[p.type] || p.type}`);
   lines.push(`  Built with: ${p.stack || 'unknown'}`);
-  lines.push(`  Code from: ${p.repo}${p.branch ? ` (branch ${p.branch})` : ''}`);
+  lines.push(`  Code from: ${p.repo ? `${p.repo}${p.branch ? ` (branch ${p.branch})` : ''}` : 'no code (app builds only)'}`);
+  const ids = p.app_id || {};
+  if (ids.android) lines.push(`  Android app id: ${ids.android}`);
+  if (ids.ios) lines.push(`  iPhone app id: ${ids.ios}`);
   if (p.install) lines.push(`  Install with: ${p.install}`);
   if (p.start) lines.push(`  Start with: ${p.start}`);
   lines.push(`  Local port: ${p.port || 'auto'}`);
@@ -70,7 +74,7 @@ switch (action) {
       break;
     }
     for (const p of list) {
-      const cloned = fs.existsSync(c.appDir(p.name)) ? '' : ' (not downloaded yet)';
+      const cloned = !p.repo ? ' (no code, app builds only)' : fs.existsSync(c.appDir(p.name)) ? '' : ' (not downloaded yet)';
       console.log(`- ${p.name}: ${p.stack || p.type}${cloned}`);
     }
     break;
@@ -142,6 +146,42 @@ switch (action) {
     break;
   }
 
+  case 'add-app': {
+    if (!name) c.fail('What should the project be called?', 'Use: node scripts/project.js add-app <name> [--android-id com.company.app]');
+    const pname = c.safeName(name);
+    if (P.getProject(pname, { required: false })) c.fail(`A project called "${pname}" already exists.`, 'Pick it from /qa, or use a different name.');
+    const androidId = args['android-id'] ? String(args['android-id']) : '';
+    if (androidId && !/^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/.test(androidId)) {
+      c.fail('That does not look like an Android app id.', 'It looks like com.company.app. In a Play Store link it is the part after "id=".');
+    }
+    for (const sub of ['builds', 'results']) c.ensureDir(path.join(c.projectDir(pname), sub));
+    const project = {
+      name: pname,
+      repo: '',
+      branch: '',
+      type: 'android',
+      stack: 'Phone app (no code)',
+      install: '',
+      start: '',
+      port: null,
+      urls: { local: '', staging: '', prod: '' },
+      prod_extra_hosts: [],
+      app_id: { android: androidId, ios: '' },
+      checks: { e2e: true, code: false, coverage: false },
+      test_command: '',
+      coverage_command: '',
+      env_example: '',
+      test_accounts_note: '',
+      confirmed: false,
+      added_at: new Date().toISOString().slice(0, 10),
+    };
+    P.saveProject(project);
+    console.log(`Saved "${pname}" to the project list (not confirmed yet).`);
+    console.log(`Put app builds (APK files) in: ${path.join(c.projectDir(pname), 'builds')}\n`);
+    console.log(describe(project));
+    break;
+  }
+
   case 'detect': {
     P.getProject(name);
     const d = detect(c.appDir(name));
@@ -170,6 +210,7 @@ switch (action) {
   case 'update': {
     const p = P.getProject(name);
     const dir = c.appDir(p.name);
+    if (!p.repo) c.fail('This project has no code to update.', 'For a new app version, put the new APK in its builds folder and run /qa again.');
     if (!fs.existsSync(dir)) c.fail('This project has not been downloaded yet.', 'Run /qa and pick it: I will download it first.');
     console.log('Getting the latest code…');
     const branch = p.branch || git(['rev-parse', '--abbrev-ref', 'HEAD'], dir).out;
@@ -189,5 +230,5 @@ switch (action) {
   }
 
   default:
-    console.log('Use: list | show <name> | add <git-url> | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
+    console.log('Use: list | show <name> | add <git-url> | add-app <name> [--android-id x] | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
 }

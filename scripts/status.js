@@ -23,8 +23,9 @@ async function check(e) {
       return r.ok && e.udid && r.out.includes(e.udid);
     }
     case 'android-emulator': {
-      const r = proc.run('adb', ['devices']);
-      return r.ok && r.out.includes(e.serial || 'emulator-');
+      // The emulator process itself is what we started; if it's gone, so is our phone
+      // (a different emulator on the same address must not be mistaken for ours).
+      return proc.isAlive(e.pid);
     }
     default:
       return proc.isAlive(e.pid) || (e.port ? await proc.isPortInUse(e.port) : false);
@@ -48,7 +49,7 @@ if (require.main === module) {
       console.log(`Nothing is running.${removed ? ` (Cleaned up ${removed} old entr${removed === 1 ? 'y' : 'ies'}.)` : ''}`);
       return;
     }
-    const rows = alive.map((e) => [e.project, LABEL[e.type] || e.type, e.url || e.serial || e.udid || '', c.friendlyTime(e.startedAt)]);
+    const rows = alive.map((e) => [e.project || '—', LABEL[e.type] || e.type, e.url || (e.avd ? `${e.avd.replace(/_/g, ' ')} (${e.serial})` : e.serial) || e.udid || e.command || '', c.friendlyTime(e.startedAt)]);
     const head = ['Project', 'What', 'Address', 'Started'];
     const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));
     const line = (r) => '| ' + r.map((v, i) => String(v).padEnd(w[i])).join(' | ') + ' |';

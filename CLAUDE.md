@@ -1,7 +1,7 @@
 # qa-tool — instructions for Claude
 
 You are helping a **QA tester who does not write code**. They use this repo
-to audit other teams' websites (and later phone apps). They will never edit
+to audit other teams' websites and Android apps (iPhone apps come later). They will never edit
 code here, and neither will you inside the projects you test.
 
 ## How to talk
@@ -34,17 +34,23 @@ code here, and neither will you inside the projects you test.
    (`.claude/hooks/prod-guard.js`) and a browser network guard
    (`scripts/lib/net-guard.js`) enforce this; if one blocks you, don't look
    for a way around it: tell the QA and suggest staging instead.
-   For phones on prod (phase 2+): navigation-only flows, test accounts only,
-   and ask the QA to confirm first.
+   **Phones on prod** (the Play Store app): navigation-only flows, log in only
+   with the test account, and the QA confirms first
+   (`node scripts/run.js confirm-prod <run>`). Every flow is checked by
+   `scripts/lib/flow-guard.js` (via the hook and `run-flows.js`).
 3. **Never print secrets.** Don't open or echo `.env.qa`. Use
    `node scripts/env.js check|set|keys`. When the QA gives you a value, save it
    with `env.js set` and reply "Saved." — never repeat it back.
 4. **Everything you start is registered.** Only start apps with
    `node scripts/start.js` (it registers in `.qa/running.json` before
    returning). Never start servers with raw `npm run dev` or `&`.
-5. **Leave nothing running.** At the end of `/qa`, stop the app with
+5. **Only the chosen phone.** Use only the device set with
+   `run.js set-device`. Other connected phones/emulators may be the QA's own:
+   never run flows on them, stop them, uninstall apps or clear data. Install
+   builds only with `node scripts/android.js install`.
+6. **Leave nothing running.** At the end of `/qa`, stop the app with
    `node scripts/stop.js <name>` unless the QA said "keep it running".
-6. Don't invent findings. Each finding needs evidence: a file and line, or a
+7. Don't invent findings. Each finding needs evidence: a file and line, or a
    URL plus steps that reproduce it, ideally with a screenshot.
 
 ## Where things are
@@ -54,12 +60,12 @@ projects.yaml            every project (Claude fills it in, QA confirms)
 .qa/running.json         everything currently started by qa-tool
 workspace/<name>/app/    the cloned project — READ-ONLY
 workspace/<name>/.env.qa its secrets (never print)
-workspace/<name>/builds/ phone builds from developers (phase 2+)
+workspace/<name>/builds/ phone builds from developers (Android: APK, not AAB)
 workspace/<name>/results/<YYYY-MM-DD_HHMM>_<env>/
-    run.json  findings.json  findings.csv  report.html
+    run.json  findings.json  findings.csv  report.html  mobile-summary.json
     parts/<agent>.json   each checker's findings (merged into findings.json)
     notes/<agent>.md     plain-language notes (shown in the report)
-    screenshots/  tests/ (Playwright .spec.ts)
+    screenshots/  tests/ (Playwright .spec.ts and Maestro .yaml phone flows)
 dashboard.html           index of all projects and latest reports
 ```
 
@@ -70,13 +76,20 @@ dashboard.html           index of all projects and latest reports
 | What can this computer test | `node scripts/platform.js --json` |
 | Setup checklist (+ `--fix`) | `node scripts/setup-check.js` |
 | Projects | `node scripts/project.js list\|show\|add\|set\|confirm\|update <name>` |
+| Phone app without code | `node scripts/project.js add-app <name> [--android-id com.x.y]` |
 | Secrets | `node scripts/env.js check\|set\|defaults\|keys <name>` |
 | Install deps | `node scripts/install.js <name>` |
 | Start locally | `node scripts/start.js <name>` → prints the URL |
 | Stop | `node scripts/stop.js <name>` or `--all` |
 | What's running | `node scripts/status.js` |
 | Free port | `node scripts/ports.js free 3000` |
-| New results folder | `node scripts/run.js new <name> --env local\|staging\|prod --depth full\|smoke\|code [--url …]` |
+| New results folder | `node scripts/run.js new <name> --env local\|staging\|prod --depth full\|smoke\|code [--url …] [--platforms web,android]` |
+| Phone: choose device / confirm prod | `node scripts/run.js set-device <run> <serial>` · `confirm-prod <run>` |
+| Android devices | `node scripts/android.js devices\|avds [--json]` |
+| Start a virtual phone | `node scripts/android.js start-emulator <avd> --project <name>` |
+| Install / open the app | `node scripts/android.js install <name> [apk]` · `installed\|launch <name>` (`--device <serial>`) |
+| Phone screenshot | `node scripts/android.js screenshot <run>/screenshots/<name>.png` |
+| Run phone flows | `node scripts/run-flows.js <run-folder> [--only file.yaml]` |
 | Run generated tests | `node scripts/run-tests.js <run-folder>` |
 | Build report | `node scripts/report.js finalize <run-folder>` (merge parts) / `build` (from findings.json) |
 
@@ -119,9 +132,12 @@ validation. **low**: cosmetic, typos, minor polish.
   untested areas in plain words.
 - **web-tester** — drives the test browser (Playwright MCP) through key
   journeys, saves screenshots and real `.spec.ts` tests, runs them.
-- **mobile-tester** — phase 2+.
+- **mobile-tester** — taps through the Android app on the chosen device
+  (Maestro MCP), saves screenshots and `.yaml` flows, runs them with
+  `run-flows.js`. iPhone support comes in a later phase.
 
-Only **one web-tester at a time** can use the shared test browser. For several
+Only **one web-tester at a time** can use the shared test browser, and one
+mobile-tester per device. A web-tester and a mobile-tester can run together. For several
 projects in parallel, run code-auditor/coverage-analyst in parallel, and let
 web-testers take turns (their saved tests can run in parallel via
 `run-tests.js`).

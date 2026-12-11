@@ -3,6 +3,10 @@
     "playwright": {
       "command": "node",
       "args": ["node_modules/@playwright/mcp/cli.js", "--config", "scripts/config/playwright-mcp.json"]
+    },
+    "maestro": {
+      "command": "node",
+      "args": ["scripts/mcp/maestro-mcp.js"]
     }
   }
 }

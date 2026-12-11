@@ -2,7 +2,9 @@
 'use strict';
 // Result folders for audit runs.
 //
-//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web]
+//   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android]
+//   node scripts/run.js confirm-prod <run>   QA agreed: phone tests on production are navigation-only
+//   node scripts/run.js set-device <run> <device-id>
 //   node scripts/run.js latest <name>     path of the newest run
 //   node scripts/run.js list <name>       all runs, newest first
 //
@@ -84,7 +86,16 @@ function newRun(name, opts) {
     code_version: commit ? { commit, subject, date } : null,
     folder: rel(dir),
   };
+  const phone = run.platforms.some((x) => x === 'android' || x === 'ios');
+  if (phone) {
+    run.app_id = (p.app_id && (run.platforms.includes('android') ? p.app_id.android : p.app_id.ios)) || '';
+    run.prod_confirmed = false;
+  }
   c.writeJson(path.join(dir, 'run.json'), run);
+  // Tell the phone guard what is being tested (production = strict rules).
+  if (phone) {
+    require('./lib/mobile-session').write({ project: p.name, environment: env, run: run.folder, app_id: run.app_id, prod_confirmed: false, device: opts.device || '' });
+  }
   return { dir, run };
 }
 
@@ -107,6 +118,30 @@ if (require.main === module) {
       console.log(`Saved address ${run.base_url}.`);
       break;
     }
+    case 'confirm-prod': {
+      // Only after the QA said yes to: "navigation only, test accounts only".
+      const dir = resolveRun(name);
+      const run = c.readJson(path.join(dir, 'run.json'), {});
+      if (run.environment !== 'prod') {
+        console.log('This run is not on production: nothing to confirm.');
+        break;
+      }
+      run.prod_confirmed = true;
+      run.prod_confirmed_at = new Date().toISOString();
+      c.writeJson(path.join(dir, 'run.json'), run);
+      require('./lib/mobile-session').update({ project: run.project, environment: 'prod', run: run.folder, app_id: run.app_id || '', prod_confirmed: true });
+      console.log('Confirmed: on the live app I will only navigate and use the test account.');
+      break;
+    }
+    case 'set-device': {
+      const dir = resolveRun(name);
+      const run = c.readJson(path.join(dir, 'run.json'), {});
+      run.device = args._[2];
+      c.writeJson(path.join(dir, 'run.json'), run);
+      require('./lib/mobile-session').update({ device: run.device });
+      console.log(`Using device ${run.device}.`);
+      break;
+    }
     case 'latest': {
       console.log(rel(resolveRun(name)));
       break;
@@ -122,7 +157,7 @@ if (require.main === module) {
       break;
     }
     default:
-      console.log('Use: new <name> --env local|staging|prod | latest <name> | list <name> | set-url <run> <url>');
+      console.log('Use: new <name> --env local|staging|prod [--platforms web,android] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
   }
 }
 

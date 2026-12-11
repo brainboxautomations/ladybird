@@ -218,6 +218,7 @@ function buildHtml(dir, run, findings) {
   for (const f of findings) if (f.screenshot) shots[f.id] = imageDataUri(dir, f.screenshot);
   const notes = readNotes(dir);
   const tests = c.readJson(path.join(dir, 'test-summary.json'), null);
+  const phone = c.readJson(path.join(dir, 'mobile-summary.json'), null);
   const csv = toCsv(findings);
   const title = `QA report — ${run.project || ''} · ${ENV_LABEL[run.environment] || run.environment || ''}`;
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
@@ -227,6 +228,8 @@ function buildHtml(dir, run, findings) {
     run.started_at && `Started ${esc(c.friendlyTime(run.started_at))}`,
     run.depth && `Depth: ${esc(run.depth)}`,
     tests && `Automated tests: ${tests.passed} passed, ${tests.failed} failed`,
+    run.app_id && `App: ${esc(run.app_id)}`,
+    phone && `Phone flows: ${phone.passed} passed, ${phone.failed} failed${phone.device ? ` (on ${esc(phone.device)})` : ''}`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -249,6 +252,9 @@ function buildHtml(dir, run, findings) {
   <span style="flex:1"></span>
   <button class="primary" id="dlCsv">Download CSV</button>
 </div>
+${phone && phone.flows && phone.flows.length ? `<details class="notes"><summary style="text-transform:none">Phone flows (${phone.passed} passed, ${phone.failed} failed)</summary><ul>${phone.flows
+    .map((f) => `<li>${f.status === 'passed' ? '✅' : f.status === 'failed' ? '❌' : '⏭️'} ${esc(f.name)}${f.error ? ` — <i>${esc(f.error)}</i>` : ''}</li>`)
+    .join('')}</ul></details>` : ''}
 ${notes.map((n) => `<details class="notes"><summary>Notes: ${esc(n.title)}</summary>${miniMarkdown(n.text)}</details>`).join('\n')}
 <div id="list"></div>
 </main>

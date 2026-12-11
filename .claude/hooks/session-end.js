@@ -11,5 +11,6 @@ readInput();
 spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'stop.js'), '--all', '--quiet'], { stdio: 'ignore', timeout: 50000, windowsHide: true });
 try {
   fs.rmSync(path.join(ROOT, '.qa', 'browser-state.json'), { force: true });
+  fs.rmSync(path.join(ROOT, '.qa', 'mobile-session.json'), { force: true });
 } catch {}
 process.exit(0);

@@ -85,11 +85,59 @@ add(
 
 // ---------- Phones (phase 2/3) ----------
 const caps = capabilities();
-if (caps.android) {
-  const java = cmd('java', ['-version']);
-  add('Android', 'Java', !!java, java ? java.split('\n')[0] : 'not found', 'Install Java 17 from https://adoptium.net (choose "Temurin 17 LTS").');
-  const adb = cmd('adb', ['version']);
-  add('Android', 'Android tools (adb)', !!adb, adb ? adb.split('\n')[0] : 'not found', 'Install Android Studio from https://developer.android.com/studio');
+const { FEATURES } = require('./platform');
+if (FEATURES.android) {
+  const A = require('./lib/android');
+  const { maestroPath, maestroVersion } = require('./lib/maestro');
+
+  const javaOut = (() => {
+    const r = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 20000, shell: isWindows });
+    return r.status === 0 ? (r.stderr || r.stdout || '').split(/\r?\n/)[0] : '';
+  })();
+  const javaMajor = Number((javaOut.match(/version "(?:1\.)?(\d+)/) || [])[1] || 0);
+  add(
+    'Android',
+    'Java 17 or newer',
+    javaMajor >= 17,
+    javaOut ? javaOut.replace(/^.*version /, 'version ') : 'not found',
+    'Install "Temurin 17 LTS" from https://adoptium.net (default options), then reopen the Claude app.'
+  );
+
+  const sdk = A.sdkRoot();
+  add(
+    'Android',
+    'Android Studio / SDK',
+    !!sdk,
+    sdk || 'not found',
+    'Install Android Studio from https://developer.android.com/studio, open it once and click through the setup wizard (Standard), then reopen the Claude app.'
+  );
+
+  const adb = A.adbPath();
+  add('Android', 'Android device tools (adb)', !!adb, adb ? 'installed' : 'not found', 'In Android Studio: Settings → Languages & Frameworks → Android SDK → SDK Tools → tick "Android SDK Platform-Tools" → Apply.');
+
+  const devices = adb ? A.devices() : [];
+  const ready = devices.filter((d) => d.ready);
+  const avds = A.emulatorPath() ? A.avds() : [];
+  const notReady = devices.find((d) => !d.ready);
+  add(
+    'Android',
+    'A phone to test on',
+    ready.length > 0 || avds.length > 0,
+    [ready.length && `${ready.length} connected`, avds.length && `${avds.length} virtual phone${avds.length === 1 ? '' : 's'}: ${avds.join(', ')}`].filter(Boolean).join(', ') ||
+      (notReady ? `a device is connected but ${A.deviceProblem(notReady) || 'not ready'}` : 'none yet'),
+    'Either create a virtual phone (Android Studio → Device Manager → "+" → Pixel → Next → Finish), or plug in an Android phone with USB debugging on (Settings → About phone → tap "Build number" 7 times → Developer options → USB debugging).'
+  );
+
+  const maestro = maestroPath();
+  add(
+    'Android',
+    'Maestro (runs phone tests)',
+    !!maestro,
+    maestro ? maestroVersion() || 'installed' : 'not found',
+    isWindows
+      ? 'Follow https://docs.maestro.dev/getting-started/installing-maestro/windows (download, unzip to C:\\maestro, add C:\\maestro\\bin to PATH), then reopen the Claude app.'
+      : 'Open the Terminal app, paste:  curl -Ls "https://get.maestro.mobile.dev" | bash  and press Enter. Then close and reopen the Claude app.'
+  );
 }
 if (caps.iphone) {
   const xcode = cmd('xcodebuild', ['-version']);

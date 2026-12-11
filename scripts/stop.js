@@ -27,10 +27,14 @@ const LABEL = {
 
 async function stopEntry(e, procs) {
   switch (e.type) {
-    case 'android-emulator':
-      proc.run('adb', ['-s', e.serial || 'emulator-5554', 'emu', 'kill']);
+    case 'android-emulator': {
+      // Only emulators qa-tool started are in the list, so this never
+      // touches a virtual phone the QA opened themselves.
+      if (e.serial && proc.isAlive(e.pid)) require('./lib/android').adb(['-s', e.serial, 'emu', 'kill'], { timeout: 15000 });
+      for (let i = 0; i < 20 && proc.isAlive(e.pid); i++) await c.sleep(500);
       if (e.pid) await proc.killTree(e.pid);
       return true;
+    }
     case 'ios-simulator':
       if (e.udid) proc.run('xcrun', ['simctl', 'shutdown', e.udid]);
       return true;
@@ -84,7 +88,7 @@ async function stopTestBrowsers(procs) {
   let stopped = 0;
   const stillBusy = [];
   for (const e of chosen) {
-    const wasAlive = proc.isAlive(e.pid) || (e.port && (await proc.isPortInUse(e.port))) || e.type === 'ios-simulator' || e.type === 'android-emulator';
+    const wasAlive = proc.isAlive(e.pid) || (e.port && (await proc.isPortInUse(e.port))) || e.type === 'ios-simulator';
     await stopEntry(e, procs);
     if (wasAlive) stopped++;
     if (e.port && (await proc.isPortInUse(e.port))) stillBusy.push(e.port);
@@ -93,7 +97,10 @@ async function stopTestBrowsers(procs) {
   if (chosen.length) c.removeRunning(chosen.map((e) => e.id));
 
   let browsers = 0;
-  if (all) browsers = await stopTestBrowsers(proc.listProcesses());
+  if (all) {
+    browsers = await stopTestBrowsers(proc.listProcesses());
+    require('./lib/mobile-session').clear();
+  }
   stopped += browsers;
 
   const left = c.loadRunning().entries.length;
