@@ -98,6 +98,8 @@ dashboard.html           index of all projects and latest reports
 | Guided testing screenshots | `node scripts/manual.js inbox <run> [--open]` · `attach <run> <file> <short-name>` |
 | Setup checklist (+ `--fix`) | `node scripts/setup-check.js` |
 | Projects | `node scripts/project.js list\|show\|add\|set\|confirm\|update <name>` |
+| Website without code (just its address) | `node scripts/project.js add-site <url> --env staging\|prod [--name x]` |
+| GitHub sign-in (private projects) | `node scripts/github.js status\|login\|wait\|cancel` · `check <repo-url>` (browser + one-time code; never ask for passwords or tokens) |
 | Phone app without code | `node scripts/project.js add-app <name> [--android-id com.x.y] [--ios-id com.x.y]` |
 | Secrets | `node scripts/env.js check\|set\|defaults\|keys <name>` |
 | Install deps | `node scripts/install.js <name>` |

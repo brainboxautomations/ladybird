@@ -59,6 +59,9 @@ function newRun(name, opts) {
   const p = P.getProject(name);
   const env = ENVS[String(opts.env || 'local').toLowerCase()];
   if (!env) c.fail(`"${opts.env}" is not a place I know.`, 'Use local, staging or prod.');
+  if (env === 'local' && !p.repo && String(opts.platforms || 'web').split(',').map((x) => x.trim()).includes('web')) {
+    c.fail('There is no code for this project, so I can\'t run it on this computer.', 'Test its staging or production address instead (or add its code: node scripts/project.js add <code address> --name ' + p.name + ').');
+  }
   const base = path.join(c.resultsDir(p.name), `${c.timestamp()}_${env}`);
   let dir = base;
   for (let i = 2; fs.existsSync(dir); i++) dir = `${base}-${i}`;

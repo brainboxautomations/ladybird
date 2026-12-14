@@ -104,6 +104,7 @@ async function stopTestBrowsers(procs) {
   let browsers = 0;
   // Full access on production ends when everything is stopped (or just this project).
   require('./lib/prod-access').revoke(all ? undefined : target);
+  if (all) require('./lib/github').cancelLogin(); // an unfinished GitHub sign-in
   if (all) {
     browsers = await stopTestBrowsers(proc.listProcesses());
     require('./lib/mobile-session').clear();

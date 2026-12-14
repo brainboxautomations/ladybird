@@ -54,9 +54,13 @@ iPhone apps are tested on a **simulator** (a virtual iPhone on your Mac).
 Real iPhones can't be driven automatically, so they're manual testing.
 On Windows, iPhone testing isn't possible: it needs a Mac.
 
-> **Private projects:** the first time you add a project your company keeps
-> private, Git may ask you to sign in to GitHub or GitLab. Sign in with your
-> work account. If it says you don't have access, ask a developer to add you.
+> **No GitHub access? No problem.** To test a website you only need its
+> address: paste it, and Claude clicks through it like a visitor.
+>
+> **Private GitHub projects:** if you do have access, Claude opens GitHub's
+> sign-in page for you. You paste a one-time code there and click
+> *Authorize*: no password is typed in the chat. If your account can't see the
+> project, ask a developer to add you with **Read** access.
 
 ---
 
@@ -82,9 +86,11 @@ phone, new computer), type **`/qa-devices`**.
   send screenshots, and Claude writes the report. This works on Windows too.
   On a Mac, iPhone apps can also be tested automatically on a simulator.
 
-1. **Which project?** Pick one, or choose *Add a new project* and paste its
-   GitHub or GitLab address. For an app without code (just a build file or
-   a store app), choose *No code — just the phone app*.
+1. **Which project?** Pick one, or choose *Add a new project* and paste
+   **the website's address** (easiest), or its GitHub/GitLab address if you
+   have code access. For an app without code (just a build file or a store
+   app), choose *A phone app*. Without code, Claude can't run the site on your
+   computer or read its code, but it can test everything a visitor can.
 2. **Where?**
    - *On this computer (local)*: Claude runs the project itself.
    - *Staging*: the test version of the site that developers share.
@@ -216,7 +222,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 
 | Message | What to do |
 |---|---|
-| *I could not download the project* | Check the address. For private projects, ask for access. |
+| *I could not download the project* | Check the address. Private GitHub project: let Claude open the GitHub sign-in. Still no access: ask a developer for Read access, or test the website by its address. |
 | *The app needs a database…* | Test **staging** instead, or ask a developer how to run it locally. |
 | *A setting is missing* | Ask Claude to "check the project's settings" and get the value from a developer. |
 | *Port … is busy* | Type `/qa-exit`, then try again. |
@@ -247,6 +253,8 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
     `isPaymentRequest` in `scripts/lib/risky.js`).
   - `app-guard.js` keeps `workspace/*/app` read-only and secrets hidden.
   - `session-start.js` warns about leftovers. `session-end.js` stops everything.
+- GitHub sign-in: `scripts/github.js` + `scripts/lib/github.js`. Uses `gh` if installed, else downloads a private copy to `.qa/tools/gh` (checksum verified). Login is the browser device flow; the token stays in gh's own store. qa-tool passes it to its own `git clone`/`fetch` with `-c credential.https://github.com.helper=…` and never changes the QA's Git config.
+- Websites without code: `project.js add-site <url>` saves a `web` project with no repo (click-through only; local runs are refused).
 - Network guard: `scripts/lib/net-guard.js` blocks POST/PUT/PATCH/DELETE to
   production hosts (and from production pages). It's installed in the Playwright
   MCP browser (`scripts/lib/mcp-init-page.js` via `scripts/config/playwright-mcp.json`)

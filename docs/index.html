@@ -285,7 +285,8 @@ mark{background:#fde68a;color:#111;border-radius:3px}
   </div>
 
   <div class="note tip">Claude may ask permission before running a command. For qa-tool's own helpers that's safe: choose <b>Allow</b>.</div>
-  <div class="note warn"><b>Private projects:</b> the first time you add a project your company keeps private, Git may ask you to sign in to GitHub or GitLab. Use your work account. If it says you have no access, ask a developer to add you.</div>
+  <div class="note safe"><b>No GitHub access? No problem.</b> To test a website you only need its address: paste it and Claude clicks through it like a visitor.</div>
+  <div class="note warn"><b>Private GitHub projects:</b> if you do have access, Claude opens GitHub's sign-in page for you. Paste the one-time code shown in the chat (it's already copied), press <i>Continue</i>, then <i>Authorize GitHub CLI</i>. No password is typed in the chat. If your account can't see the project, ask a developer to add you with <b>Read</b> access.</div>
 
   <h3>Optional: Android apps</h3>
   <div class="tbl"><table>
@@ -352,7 +353,7 @@ mark{background:#fde68a;color:#111;border-radius:3px}
   <h2>Running a test</h2>
   <p class="lead">Type <b><code>/qa</code></b> and click on the answers. Each question only shows options that work for you.</p>
   <ol class="steps">
-    <li><b>Which project?</b>Pick one, or choose <i>Add a new project</i> and paste its GitHub or GitLab address. For an app without code (just a build file or a store app), choose <i>No code, just the phone app</i>.</li>
+    <li><b>Which project?</b>Pick one, or choose <i>Add a new project</i> and paste <b>the website's address</b> (easiest), or its GitHub/GitLab address if you have code access. For an app without code (just a build file or a store app), choose <i>A phone app</i>. Without code Claude can't run the site on your computer or read its code, but it tests everything a visitor can.</li>
     <li><b>Where?</b>On this computer (local), staging, or production (look only, or full testing with a test account). <a href="#where">What's the difference?</a></li>
     <li><b>What?</b>Any mix of: click through the website, tap through the Android or iPhone app, read the code for bugs, run the project's own automated tests.</li>
     <li><b>How deep?</b><b>Full audit</b> (20–40 min), <b>quick smoke test</b> (about 5 min: does it load, do the main pages/screens work), or <b>code review only</b>.</li>
@@ -526,7 +527,7 @@ mark{background:#fde68a;color:#111;border-radius:3px}
   <div class="tbl"><table>
     <thead><tr><th>You see</th><th>Do this</th></tr></thead>
     <tbody>
-      <tr><td>I could not download the project</td><td>Check the address. For private projects, ask for access.</td></tr>
+      <tr><td>I could not download the project</td><td>Check the address. Private GitHub project: let Claude open the GitHub sign-in. Still no access: ask a developer for Read access, or test the website by its address.</td></tr>
       <tr><td>The app needs a database…</td><td>Test <b>staging</b> instead, or ask a developer how to run it locally.</td></tr>
       <tr><td>A setting is missing</td><td>Ask Claude to “check the project's settings” and get the value from a developer.</td></tr>
       <tr><td>Port … is busy</td><td>Type <code>/qa-exit</code>, then try again.</td></tr>
@@ -598,7 +599,8 @@ mark{background:#fde68a;color:#111;border-radius:3px}
       <tr><td><code>platform.js</code></td><td>What this computer can test</td></tr>
       <tr><td><code>setup-check.js</code></td><td>The <code>/qa-setup</code> checklist (<code>--fix</code>)</td></tr>
       <tr><td><code>devices.js</code></td><td>The QA's phones, cable wait, Wi‑Fi pairing</td></tr>
-      <tr><td><code>project.js</code></td><td>Projects: list, show, add, add-app, set, confirm, update</td></tr>
+      <tr><td><code>project.js</code></td><td>Projects: list, show, add, add-site (website address only), add-app, set, confirm, update</td></tr>
+      <tr><td><code>github.js</code></td><td>GitHub sign-in for private projects: status, login (browser + one-time code), wait, cancel, check. Used only for qa-tool's own downloads; the QA's Git settings are not changed.</td></tr>
       <tr><td><code>env.js</code></td><td>Secrets: check, set, defaults, keys (never prints values)</td></tr>
       <tr><td><code>install.js</code> · <code>start.js</code> · <code>stop.js</code> · <code>status.js</code></td><td>Install, start (registered before returning), stop whole process trees, list what's running</td></tr>
       <tr><td><code>run.js</code></td><td>Results folders, set-url, set-device, confirm-prod (<code>--full</code> for full testing)</td></tr>

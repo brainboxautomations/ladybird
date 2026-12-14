@@ -4,7 +4,8 @@
 //
 //   node scripts/project.js list [--json]
 //   node scripts/project.js show <name> [--json]
-//   node scripts/project.js add <git-url-or-folder> [--name x] [--branch b]
+//   node scripts/project.js add <git-url-or-folder> [--name x] [--branch b]   (--name of a website-only project = add its code)
+//   node scripts/project.js add-site <website-url> [--name x] [--env staging|prod]   website with no code: tested by its address
 //   node scripts/project.js add-app <name> [--android-id com.x.y] [--ios-id com.x.y]   phone app with no code (builds or store app only)
 //   node scripts/project.js detect <name> [--json]      re-detect the stack (doesn't save)
 //   node scripts/project.js set <name> <field> <value>   e.g. set shop urls.staging https://staging.shop.com
@@ -18,13 +19,52 @@ const { spawnSync } = require('child_process');
 const c = require('./lib/common');
 const P = require('./lib/projects');
 const { detect } = require('./lib/detect');
+const G = require('./lib/github');
 
 const args = c.parseArgs();
 const [action, name, ...rest] = args._;
 
-function git(argv, cwd) {
+// For GitHub projects, use the qa-tool GitHub sign-in (scripts/github.js) for
+// this one command only; the QA's own Git settings are never changed.
+function git(argv, cwd, repo) {
+  argv = [...G.gitAuthArgs(repo || ''), ...argv];
   const r = spawnSync('git', argv, { cwd, encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '1' } });
   return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
+}
+
+const GIT_HOSTS = /(^|\.)(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com|visualstudio\.com|codeberg\.org|sourceforge\.net)$/i;
+
+// A website address (not a code address): http(s), and either not a known
+// code host with no "owner/repo" path, e.g. https://shop.com or https://staging.shop.com/login.
+function looksLikeWebsite(u) {
+  let url;
+  try { url = new URL(u); } catch { return false; }
+  if (!/^https?:$/.test(url.protocol)) return false;
+  if (/\.git$/i.test(url.pathname)) return false;
+  if (GIT_HOSTS.test(url.hostname)) return false;
+  return url.pathname.split('/').filter(Boolean).length < 2;
+}
+
+function normalizeUrl(u) {
+  let s = String(u || '').trim();
+  if (!s) return '';
+  if (!/^[a-z]+:\/\//i.test(s)) s = `https://${s}`;
+  try {
+    const url = new URL(s);
+    if (!/^https?:$/.test(url.protocol)) return '';
+    return url.toString().replace(/\/$/, '');
+  } catch { return ''; }
+}
+
+// "https://staging.shop.example.com" → "shop"
+function nameFromSite(u) {
+  const parts = new URL(u).hostname.toLowerCase().split('.').filter((x) => !/^(www\d*|staging|stage|test|testing|dev|qa|uat|preview|beta|app|web|m)$/.test(x));
+  const label = parts.length > 2 ? parts[parts.length - 3] || parts[0] : parts[0];
+  return c.safeName(label || 'website');
+}
+
+function guessEnv(u) {
+  return /(^|[.-])(staging|stage|test|testing|dev|qa|uat|preview|beta)([.-]|$)/i.test(new URL(u).hostname) ? 'staging' : 'prod';
 }
 
 function nameFromRepo(repo) {
@@ -37,7 +77,7 @@ function describe(p) {
   lines.push(`Project: ${p.name}`);
   lines.push(`  Kind: ${{ web: 'Website', android: 'Android app', ios: 'iPhone app', mixed: p.repo ? 'Phone app (and maybe website)' : 'Phone app (Android and/or iPhone)' }[p.type] || p.type}`);
   lines.push(`  Built with: ${p.stack || 'unknown'}`);
-  lines.push(`  Code from: ${p.repo ? `${p.repo}${p.branch ? ` (branch ${p.branch})` : ''}` : 'no code (app builds only)'}`);
+  lines.push(`  Code from: ${p.repo ? `${p.repo}${p.branch ? ` (branch ${p.branch})` : ''}` : p.type === 'web' ? 'no code (tested by its web address)' : 'no code (app builds only)'}`);
   const ids = p.app_id || {};
   if (ids.android) lines.push(`  Android app id: ${ids.android}`);
   if (ids.ios) lines.push(`  iPhone app id: ${ids.ios}`);
@@ -62,6 +102,7 @@ function parseValue(v) {
   return v;
 }
 
+(async () => {
 switch (action) {
   case 'list': {
     const list = P.listProjects();
@@ -74,7 +115,7 @@ switch (action) {
       break;
     }
     for (const p of list) {
-      const cloned = !p.repo ? ' (no code, app builds only)' : fs.existsSync(c.appDir(p.name)) ? '' : ' (not downloaded yet)';
+      const cloned = !p.repo ? (p.type === 'web' ? ' (no code, tested by its address)' : ' (no code, app builds only)') : fs.existsSync(c.appDir(p.name)) ? '' : ' (not downloaded yet)';
       console.log(`- ${p.name}: ${p.stack || p.type}${cloned}`);
     }
     break;
@@ -89,8 +130,13 @@ switch (action) {
   case 'add': {
     if (!name) c.fail('Tell me where the project lives.', 'Paste its git address, e.g. https://github.com/company/shop.git');
     const repo = name;
+    if (looksLikeWebsite(repo)) {
+      c.fail('That looks like a website address, not the project\'s code.', `To test the website without code, use: node scripts/project.js add-site ${repo}`);
+    }
     const pname = c.safeName(args.name || nameFromRepo(repo));
-    if (P.getProject(pname, { required: false })) {
+    // Adding code to a project that so far was tested by its address only.
+    const existing = P.getProject(pname, { required: false });
+    if (existing && (existing.repo || existing.type !== 'web')) {
       c.fail(`A project called "${pname}" already exists.`, `Use it from /qa, or add this one with a different name (--name something-else).`);
     }
     const dir = c.appDir(pname);
@@ -102,22 +148,32 @@ switch (action) {
       const argv = ['clone', '--depth', '50'];
       if (args.branch) argv.push('--branch', String(args.branch));
       argv.push(repo, dir);
-      const r = git(argv, c.ROOT);
+      const r = git(argv, c.ROOT, repo);
       if (!r.ok) {
+        fs.rmSync(dir, { recursive: true, force: true });
         const err = r.err.toLowerCase();
-        let next = 'Check the address is right and that you can open it in your browser.';
-        if (/authentication|permission denied|could not read username|403|404|not found/.test(err)) {
-          next = 'This looks like a private project. Ask a developer to give your account access, then try again (you may be asked to sign in).';
-        } else if (/could not resolve host|network/.test(err)) {
-          next = 'Check your internet connection and try again.';
+        const privateLike = /authentication|permission denied|could not read username|terminal prompts disabled|403|404|not found|repository .* not found/.test(err);
+        if (/could not resolve host|network|timed out/.test(err)) c.fail('I could not download the project.', 'Check your internet connection and try again.');
+        if (privateLike && G.isGithubUrl(repo)) {
+          const st = G.status();
+          if (!st.signedIn) {
+            console.error('NEEDS: github-sign-in');
+            c.fail('This GitHub project is private (or the address is wrong), and you are not signed in to GitHub here.', 'Sign in to GitHub: run node scripts/github.js login (it opens a browser page, no password typed here). Then try again. No access at all? Test the website by its address instead.');
+          }
+          console.error('NEEDS: github-access');
+          c.fail(`Your GitHub account "${st.login}" can't open this project.`, `Check the address. If it's right, ask a developer to add "${st.login}" to the project with Read access, then try again. Meanwhile you can test the website by its address.`);
         }
-        c.fail('I could not download the project.', next);
+        if (privateLike) {
+          c.fail('I could not download the project: it looks private, or the address is wrong.', 'Check the address opens in your browser. If it does, ask a developer to give your account Read access, or test the website by its address instead.');
+        }
+        c.fail('I could not download the project.', 'Check the address is right and that you can open it in your browser.');
       }
     }
     for (const sub of ['builds', 'results']) c.ensureDir(path.join(c.projectDir(pname), sub));
 
     const d = detect(dir);
     const branch = args.branch || git(['rev-parse', '--abbrev-ref', 'HEAD'], dir).out || '';
+    const keep = existing || {};
     const project = {
       name: pname,
       repo,
@@ -127,22 +183,82 @@ switch (action) {
       install: d.install,
       start: d.start,
       port: d.port,
-      urls: { local: 'http://localhost:{port}', staging: '', prod: '' },
-      prod_extra_hosts: [],
+      urls: { local: 'http://localhost:{port}', staging: (keep.urls && keep.urls.staging) || '', prod: (keep.urls && keep.urls.prod) || '' },
+      prod_extra_hosts: keep.prod_extra_hosts || [],
       app_id: { android: (d.app_id && d.app_id.android) || '', ios: (d.app_id && d.app_id.ios) || '' },
       checks: { e2e: true, code: true, coverage: !!d.test_command },
       test_command: d.test_command,
       coverage_command: d.coverage_command,
       env_example: d.env_example,
+      test_accounts_note: keep.test_accounts_note || '',
+      confirmed: false,
+      added_at: keep.added_at || new Date().toISOString().slice(0, 10),
+    };
+    P.saveProject(project);
+    console.log(existing ? `Added the code to "${pname}" (its web addresses are kept). Please check the details again.\n` : `Saved "${pname}" to the project list (not confirmed yet).\n`);
+    console.log(describe(project));
+    if (d.notes.length) console.log('\nThings to know:\n' + d.notes.map((n) => `  - ${n}`).join('\n'));
+    if (args.json) console.log('\n' + JSON.stringify({ project, detection: d }, null, 2));
+    break;
+  }
+
+  case 'add-site': {
+    const url = normalizeUrl(name);
+    if (!url) c.fail('That does not look like a website address.', 'Paste it like https://shop.example.com (copy it from your browser\'s address bar).');
+    if (!looksLikeWebsite(url) && !args.force) {
+      c.fail('That looks like the address of the project\'s code, not its website.', `To download the code, use: node scripts/project.js add ${url}`);
+    }
+    const env = String(args.env || guessEnv(url)).toLowerCase();
+    if (!['staging', 'prod'].includes(env)) c.fail(`"${args.env}" is not a place I know.`, 'Use --env staging (a test copy) or --env prod (the live site).');
+    const pname = c.safeName(args.name || nameFromSite(url));
+    const existing = P.getProject(pname, { required: false });
+    if (existing) {
+      if (existing.type === 'web' || existing.type === 'mixed') {
+        P.setField(pname, `urls.${env}`, url);
+        console.log(`"${pname}" already exists: saved ${url} as its ${env === 'prod' ? 'production (live)' : 'staging'} address.`);
+        break;
+      }
+      c.fail(`A project called "${pname}" already exists.`, 'Pick it from /qa, or add this one with a different name (--name something-else).');
+    }
+    // Can we reach it? A warning only: it may need a VPN or office network.
+    let reach = '';
+    try {
+      const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 qa-tool' } });
+      reach = r.status < 500 ? `opens (status ${r.status})` : `answers with an error (status ${r.status})`;
+    } catch {
+      reach = 'unreachable';
+    }
+    for (const sub of ['builds', 'results']) c.ensureDir(path.join(c.projectDir(pname), sub));
+    const project = {
+      name: pname,
+      repo: '',
+      branch: '',
+      type: 'web',
+      stack: 'Website (no code)',
+      install: '',
+      start: '',
+      port: null,
+      urls: { local: '', staging: env === 'staging' ? url : '', prod: env === 'prod' ? url : '' },
+      prod_extra_hosts: [],
+      app_id: { android: '', ios: '' },
+      checks: { e2e: true, code: false, coverage: false },
+      test_command: '',
+      coverage_command: '',
+      env_example: '',
       test_accounts_note: '',
       confirmed: false,
       added_at: new Date().toISOString().slice(0, 10),
     };
     P.saveProject(project);
-    console.log(`Saved "${pname}" to the project list (not confirmed yet).\n`);
+    console.log(`Saved "${pname}" to the project list (not confirmed yet).`);
+    console.log(reach === 'unreachable'
+      ? `⚠️  I couldn't open ${url} from this computer. If it needs a VPN or the office network, connect first.`
+      : `The website ${reach}.`);
+    console.log(`Saved it as the ${env === 'prod' ? 'production (live) address: I only look there unless you choose full testing' : 'staging (test copy) address'}.\n`);
     console.log(describe(project));
-    if (d.notes.length) console.log('\nThings to know:\n' + d.notes.map((n) => `  - ${n}`).join('\n'));
-    if (args.json) console.log('\n' + JSON.stringify({ project, detection: d }, null, 2));
+    console.log('\nWithout the code I can click through the website, take screenshots and check links, errors and layout.');
+    console.log(`I can't run it on this computer, read its code or run the developers' own tests. Got code access later? node scripts/project.js add <code address> --name ${pname}`);
+    if (args.json) console.log('\n' + JSON.stringify({ project, reachable: reach !== 'unreachable' }, null, 2));
     break;
   }
 
@@ -220,8 +336,11 @@ switch (action) {
     if (!fs.existsSync(dir)) c.fail('This project has not been downloaded yet.', 'Run /qa and pick it: I will download it first.');
     console.log('Getting the latest code…');
     const branch = p.branch || git(['rev-parse', '--abbrev-ref', 'HEAD'], dir).out;
-    const f = git(['fetch', '--depth', '50', 'origin', branch], dir);
-    if (!f.ok) c.fail('I could not get the latest code.', 'Check your internet connection and that you still have access to the project.');
+    const f = git(['fetch', '--depth', '50', 'origin', branch], dir, p.repo);
+    if (!f.ok) {
+      const needSignIn = G.isGithubUrl(p.repo) && !G.status().signedIn && /authentication|could not read username|403|404|not found/i.test(f.err);
+      c.fail('I could not get the latest code.', needSignIn ? 'Sign in to GitHub first: node scripts/github.js login. Then try again.' : 'Check your internet connection and that you still have access to the project.');
+    }
     // workspace/*/app is a read-only mirror: always match the remote exactly.
     const r = git(['reset', '--hard', 'FETCH_HEAD'], dir);
     if (!r.ok) c.fail('I could not switch to the latest code.', 'Run /qa-exit to stop the app if it is running, then try again.');
@@ -236,5 +355,6 @@ switch (action) {
   }
 
   default:
-    console.log('Use: list | show <name> | add <git-url> | add-app <name> [--android-id x] [--ios-id y] | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
+    console.log('Use: list | show <name> | add <git-url> | add-site <website-url> [--env staging|prod] | add-app <name> [--android-id x] [--ios-id y] | detect <name> | set <name> <field> <value> | confirm <name> | update <name> | remove <name>');
 }
+})().catch((e) => c.fail('Something went wrong.', `Try again. (${e.message})`));

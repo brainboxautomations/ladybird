@@ -30,7 +30,7 @@ then 3 and 4 together.
    (up to 3 most recent) + **"Add a new project"**. (Other is always available.)
 2. **Where should I test it?**
    - "On this computer (local)" — only if the project can start locally
-     (websites only; not for projects without code)
+     (websites with code only; never for a website added by its address)
    - "Staging" — only if `urls.staging` is set, otherwise offer "Staging (I'll give you the address)".
      For a phone app, staging = a test build from the developers (Android: APK;
      iPhone simulator: a simulator build; own iPhone: TestFlight).
@@ -67,15 +67,42 @@ Shortcut flags map directly: `--env`, `--only e2e|code|coverage|android|ios|ios-
 list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
 
 ## 2. New project (if "Add a new project" or an unknown repo/URL was given)
-1. Ask "Is there code for it?" → "Yes, here's the GitHub/GitLab address" /
-   "No — just the phone app (build files or the store app)".
-2. **With code:** `Downloading…` → `node scripts/project.js add <url> [--name x] [--branch b]`.
-   If it fails, relay the 👉 next step.
-   **Without code:** ask for a short name and, if known, the Play Store link
+1. Ask **"What do you want to test?"** →
+   - "A website: I'll paste its address" (recommended: no GitHub needed)
+   - "A website or app: I have its code address (GitHub/GitLab)"
+   - "A phone app: build files or the store app"
+   If they already pasted something, skip the question: a normal web address
+   (https://shop.com, staging.shop.com/login) is a website; a github.com /
+   gitlab.com / bitbucket.org "owner/project" address or one ending in .git is code.
+2. **Website address:** ask "Is this the live site customers use, or a test
+   copy?" → "A test copy (staging)" / "The live site". Then
+   `Checking the website…` → `node scripts/project.js add-site <url> --env staging|prod [--name x]`.
+   Say in one line what that means: "Without the code I can click through the
+   website, take screenshots and check links, errors and layout. I can't run it
+   on this computer or read its code." Ask for the other address too (staging
+   or live, "Skip for now") and save it with `add-site <url2> --env … --name <name>`.
+   If it says it couldn't open the site: "Does it need a VPN or the office
+   network?" → "I'll connect and try again" / "Save it anyway".
+3. **Code address:** `Downloading…` → `node scripts/project.js add <url> [--name x] [--branch b]`
+   (to add code to a website already added by its address, use `--name <that project>`).
+   If it fails:
+   - output has `NEEDS: github-sign-in` → say "This project is private, so GitHub
+     needs to know it's you. I'll open GitHub's sign-in page; you won't type a
+     password here." → "Sign in to GitHub" / "Test the website by its address
+     instead". On sign-in: `node scripts/github.js login` → tell them the
+     one-time code (it's already copied) and to paste it on the page that
+     opened, press Continue, then "Authorize GitHub CLI". Ask them to say when
+     done ("Done" / "It didn't work"), then `node scripts/github.js wait` and
+     run the `add` again. If `wait` fails, offer to start again (a fresh code).
+   - output has `NEEDS: github-access` → "Your GitHub account <login> can't see
+     this project." → "I'll ask a developer for access" / "Test the website by
+     its address instead". (Developers: add that account with **Read** access.)
+   - anything else: relay the 👉 next step.
+4. **Phone app without code:** ask for a short name and, if known, the Play Store link
    (the Android app id is the part after `id=`). The iPhone app id is read
    from its build later:
    `node scripts/project.js add-app <name> [--android-id com.company.app] [--ios-id com.company.app]`.
-3. Explain what was detected in plain words and confirm with AskUserQuestion:
+5. Explain what was detected in plain words and confirm with AskUserQuestion:
    "It's a Next.js website that starts with `npm run dev`. Is that right?"
    → "Yes, looks right" / "Something's wrong". Also ask for staging and
    production addresses (Other = type it; "Skip for now"). Save with
@@ -84,7 +111,7 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
    save them with `set <name> prod_extra_hosts "api.shop.com payments.shop.com"`.
    Ask where test accounts come from and save a note (never a password) in
    `test_accounts_note`. Then `node scripts/project.js confirm <name>`.
-4. If it's a monorepo or the start command is unknown, ask which app/folder and
+6. If it's a monorepo or the start command is unknown, ask which app/folder and
    how to start it (offer "Ask a developer — test staging for now").
 
 ## 3. Secrets

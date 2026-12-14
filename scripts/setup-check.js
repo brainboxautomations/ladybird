@@ -74,12 +74,13 @@ let browserOk = helpersOk && browserInstalled();
 if (helpersOk && !browserOk && args.fix) browserOk = installBrowser() && browserInstalled();
 add('Website testing', 'Test browser (Chromium)', browserOk, browserOk ? 'installed' : 'not installed', 'Type /qa-setup and say "fix it" — I will download it for you.');
 
-const ghAuth = cmd('git', ['config', '--get', 'credential.helper']);
+// Optional: only needed for private GitHub projects. Never a ❌.
+const ghs = require('./lib/github').status();
 add(
   'Website testing',
-  'Git sign-in for private projects',
+  'GitHub sign-in (private projects only)',
   true,
-  ghAuth ? `saved sign-in helper: ${ghAuth}` : 'no saved sign-in yet — you will be asked the first time you add a private project',
+  ghs.signedIn ? `signed in as ${ghs.login || 'your account'}` : ghs.installed ? 'not signed in: I help you when you add a private GitHub project' : 'not needed yet: I set it up when you add a private GitHub project',
   ''
 );
 
