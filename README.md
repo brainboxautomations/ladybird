@@ -1,4 +1,6 @@
-# qa-tool
+# Ladybird
+
+*A guide and toolkit for QA testers. Its folder is called `qa-tool`.*
 
 Test websites, Android apps and iPhone apps by chatting with Claude. You don't need
 to write or change any code.
@@ -22,7 +24,7 @@ You need three things on your computer:
 
 Then:
 
-1. Get the `qa-tool` folder onto your computer. Ask a developer, or download
+1. Get the Ladybird folder (it's called `qa-tool`) onto your computer. Ask a developer, or download
    it as a ZIP from where your team keeps it and unzip it, for example to your
    Documents folder.
 2. Open the Claude app, go to **Code**, and choose the `qa-tool` folder.
@@ -188,7 +190,7 @@ example "mark F003 as low" or "remove F007, it's not a bug"), type
 |---|---|
 | `/qa-devices` | Change which phones you have and connect them |
 | `/qa-status` | Shows what's running right now |
-| `/qa-exit` | Stops **everything** qa-tool started (virtual phones you opened yourself are left alone) |
+| `/qa-exit` | Stops **everything** Ladybird started (virtual phones you opened yourself are left alone) |
 | `/qa-exit shop` | Stops just one project |
 
 Claude stops the app automatically at the end of each `/qa` unless you said
@@ -237,7 +239,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 
 ---
 
-## For developers maintaining qa-tool
+## For developers maintaining Ladybird
 
 - Guide website: `docs/` (8 linked pages sharing `docs/assets/`: styles, script, search list, fonts and logos; nothing loaded from other websites). Publish it with GitHub Pages: **Settings → Pages → Deploy from a branch → main, `/docs`**. Keep it in step with this README when features change.
 - Rules and tone for Claude: `CLAUDE.md`.
@@ -253,7 +255,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
     `isPaymentRequest` in `scripts/lib/risky.js`).
   - `app-guard.js` keeps `workspace/*/app` read-only and secrets hidden.
   - `session-start.js` warns about leftovers. `session-end.js` stops everything.
-- GitHub sign-in: `scripts/github.js` + `scripts/lib/github.js`. Uses `gh` if installed, else downloads a private copy to `.qa/tools/gh` (checksum verified). Login is the browser device flow; the token stays in gh's own store. qa-tool passes it to its own `git clone`/`fetch` with `-c credential.https://github.com.helper=…` and never changes the QA's Git config.
+- GitHub sign-in: `scripts/github.js` + `scripts/lib/github.js`. Uses `gh` if installed, else downloads a private copy to `.qa/tools/gh` (checksum verified). Login is the browser device flow; the token stays in gh's own store. Ladybird passes it to its own `git clone`/`fetch` with `-c credential.https://github.com.helper=…` and never changes the QA's Git config.
 - Websites without code: `project.js add-site <url>` saves a `web` project with no repo (click-through only; local runs are refused).
 - Network guard: `scripts/lib/net-guard.js` blocks POST/PUT/PATCH/DELETE to
   production hosts (and from production pages). It's installed in the Playwright
