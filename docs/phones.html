@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phones · qa-tool guide</title>
+<meta name="description" content="Testing Android apps, iPhone apps on a simulator, and guided testing on your own phone.">
+<meta name="theme-color" content="#9fcfcb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+  <div class="strip">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="links">
+      <a href="help.html#faq" class="hide-sm">FAQ</a>
+      <a href="maintainers.html">For maintainers</a>
+      <a href="#" data-search><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="qa-tool guide, home"><span class="oval">qa-tool</span><span class="spark"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></span></a>
+    <p class="tagline">A guide for QA testers</p>
+  </header>
+  <div class="navbar">
+    <div class="rules"></div>
+    <div class="navwrap">
+      <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false">☰ Menu</button>
+      <button class="menu-btn search-mobile" data-search aria-label="Search the guide"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get started</a>
+      <a href="run-a-test.html">Run a test</a>
+      <a href="phones.html" aria-current="page">Phones</a>
+      <a href="daily-use.html">Daily use</a>
+      <a href="safety.html">Safety</a>
+      <a href="help.html">Help</a>
+      <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
+    </nav>
+    <div class="rules bottom"></div>
+  </div>
+  <main id="content" class="wrap">
+<header class="hero small">
+  <div><div class="crumbs"><a href="index.html">Home</a> / Phones</div><h1>Phones</h1><p>Android phones and virtual phones, iPhone simulators on a Mac, and guided testing on your own phone.</p></div>
+  <div class="art wiggle" aria-hidden="true"><svg style="right:150px;top:0;width:110px" class="g" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#a4c639" stroke="#111" stroke-width="5"/><g transform="translate(26 25) scale(2)" fill="#111"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></g></svg><svg style="right:40px;top:90px;width:110px" class="g" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#f3ebda" stroke="#111" stroke-width="5"/><g transform="translate(26 25) scale(2)" fill="#111"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></g></svg><svg style="right:20px;top:0;width:46px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:250px;top:150px;width:38px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+</header>
+
+<section id="android">
+  <div class="sec-title"><h2><svg class="h-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg> Android apps</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <ol class="steps">
+    <li><b>Choose a phone</b>Your own phone (cable or Wi‑Fi) or a virtual phone. Claude can start a virtual phone for you (1–3 minutes). One you already had open is reused and never closed.</li>
+    <li><b>Get the app onto it</b><b>Staging:</b> ask the developers for an <b>APK</b> file and put it in <code>workspace/&lt;project&gt;/builds/</code>. Claude installs it. <b>Production:</b> install the real app from the Play Store on the phone.</li>
+    <li><b>Claude taps through it</b>It checks the main journeys, takes screenshots of problems and saves the steps as re-runnable tests (“flows”).</li>
+  </ol>
+  <div class="note warn">An <b>AAB</b> file is only for uploading to the Play Store and can't be installed. Ask for an <b>APK</b> (Android Studio: Build → Build APK(s)).</div>
+  <div class="note safe">Claude only uses the phone you picked. It never uninstalls apps, clears data or changes settings on your phone. On the live app it only navigates (and logs in with a test account if you gave one).</div>
+  <p>Connecting your phone for the first time? See <a href="get-started.html#devices">Your phones</a>.</p>
+</section>
+
+<section id="iphone">
+  <div class="sec-title"><h2><svg class="h-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> iPhone apps</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">Fully automatic testing runs on an <b>iPhone simulator</b>, a virtual iPhone on your Mac. On some Macs it runs without a window. That's normal: screenshots still show everything.</p></div>
+  <ol class="steps">
+    <li><b>Choose a simulator</b>Claude lists the ones on your Mac and starts one (under a minute). Simulators you already had open are never closed.</li>
+    <li><b>Get a simulator build</b>Ask the developers for an iPhone <b>simulator build</b>, a zipped <code>.app</code>. Put it in <code>workspace/&lt;project&gt;/builds/</code>.</li>
+    <li><b>Claude taps through it</b>Same as Android: journeys, screenshots, re-runnable flows.</li>
+  </ol>
+  <div class="note warn">An <b>.ipa</b> file is for real iPhones and won't run on a simulator. Tell the developers: “In Xcode pick an iPhone simulator, build, then Product → Show Build Folder in Finder, and zip the .app from Debug-iphonesimulator.”</div>
+  <p><b>Production on a simulator:</b> the App Store app can't run there, so production means a simulator build of the live app. On your own iPhone, use <a href="#guided">guided testing</a> with the real App Store app.</p>
+  <p>If an app exists for both Android and iPhone, Claude tests them one after the other and you get one report for each.</p>
+</section>
+
+<section id="guided">
+  <div class="sec-title"><h2>Guided testing</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">For your own iPhone (or any phone): <b>you tap, Claude guides you and writes everything up.</b> Works on Mac and Windows.</p></div>
+  <div class="grid">
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></g></svg></div><h3 id="1-a-plan">1. A plan</h3><p>Claude builds a short checklist from the code, or from two questions: what's the app for, and what are the 3 most important things people do?</p></div>
+    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v4.5A5.5 5.5 0 0112.5 21h-1a5 5 0 01-4-2L4.6 15a1.5 1.5 0 012.3-2L9 15"/></g></svg></div><h3 id="2-one-step-at-a-time">2. One step at a time</h3><p>“Step 3 of 12: tap <b>Log in</b> without an email. What happens?” You answer <i>As expected</i>, <i>Something's wrong</i> or <i>I couldn't do this step</i>.</p></div>
+    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></svg></div><h3 id="3-screenshots">3. Screenshots</h3><p>When something's wrong, describe it in a sentence and drop a screenshot into the folder Claude opens for you.</p></div>
+    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></g></svg></div><h3 id="4-the-report">4. The report</h3><p>Your findings land in the same report as automatic ones, with your steps and screenshots.</p></div>
+  </div>
+  <h3 id="screenshots">Getting a screenshot from your phone</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>From → to</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>iPhone → Mac</td><td>Side button + volume up, then share it with <b>AirDrop</b> to your Mac and drag it into the folder.</td></tr>
+      <tr><td>iPhone → Windows</td><td>Send it to yourself (Mail, OneDrive, WhatsApp), save it, drag it in. Or plug in the cable and copy it from <i>Apple iPhone → Internal Storage → DCIM</i>.</td></tr>
+      <tr><td>Android → any</td><td>Copy it over the cable (<i>Pictures → Screenshots</i>, phone set to “File transfer”) or send it to yourself.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip">iPhone photos in Apple's HEIC format are converted automatically on a Mac. Can't get a screenshot? Just describe what you see. And you can take a break at any time: Claude picks up where you left off.</div>
+  <div class="note safe">On production the checklist never includes buying or paying. In look-only mode it also leaves out posting, deleting and changing settings. Claude asks you to confirm before starting. Findings only contain what you actually saw: Claude never guesses.</div>
+</section>
+<div class="pagenav"><a class="btn" href="run-a-test.html"><span class="arr">←</span> Run a test</a><a class="btn coral" href="daily-use.html">Daily use <span class="arr">→</span></a></div>
+  </main>
+  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <footer class="foot">
+    <div class="fcols">
+      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
+      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
+      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg></span></div></div>
+    </div>
+    <div class="fbar">qa-tool · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+  </footer>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">
+  <div class="box">
+    <div class="row"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg><input id="q" type="search" placeholder="Search the guide…" autocomplete="off" aria-label="Search the guide"><button class="close" type="button">Esc</button></div>
+    <ul id="results"></ul>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

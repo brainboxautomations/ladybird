@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · qa-tool guide</title>
+<meta name="description" content="What to do when something goes wrong, frequently asked questions and words explained.">
+<meta name="theme-color" content="#9fcfcb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+  <div class="strip">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="links">
+      <a href="help.html#faq" class="hide-sm">FAQ</a>
+      <a href="maintainers.html">For maintainers</a>
+      <a href="#" data-search><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="qa-tool guide, home"><span class="oval">qa-tool</span><span class="spark"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></span></a>
+    <p class="tagline">A guide for QA testers</p>
+  </header>
+  <div class="navbar">
+    <div class="rules"></div>
+    <div class="navwrap">
+      <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false">☰ Menu</button>
+      <button class="menu-btn search-mobile" data-search aria-label="Search the guide"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get started</a>
+      <a href="run-a-test.html">Run a test</a>
+      <a href="phones.html">Phones</a>
+      <a href="daily-use.html">Daily use</a>
+      <a href="safety.html">Safety</a>
+      <a href="help.html" aria-current="page">Help</a>
+      <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
+    </nav>
+    <div class="rules bottom"></div>
+  </div>
+  <main id="content" class="wrap">
+<header class="hero small">
+  <div><div class="crumbs"><a href="index.html">Home</a> / Help</div><h1>Help</h1><p>Every error ends with a 👉 telling you what to do next. Here are the common ones, plus answers and words explained.</p></div>
+  <div class="art wiggle" aria-hidden="true"><svg style="right:70px;top:10px;width:170px" class="g g-heart " viewBox="0 0 200 180" aria-hidden="true"><path d="M100 168C40 124 8 92 8 56 8 26 32 8 58 8 78 8 92 20 100 36 108 20 122 8 142 8 168 8 192 26 192 56 192 92 160 124 100 168Z" fill="#e8664a" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M44 52C48 38 58 32 68 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><svg style="right:20px;top:0;width:46px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:250px;top:140px;width:38px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+</header>
+
+<section id="trouble">
+  <div class="sec-title"><h2>When something goes wrong</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table>
+    <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr><td>I could not download the project</td><td>Check the address. Private GitHub project: let Claude open the GitHub sign-in. Still no access: ask a developer for Read access, or test the website by its address.</td></tr>
+      <tr><td>I couldn't open the website</td><td>If it needs a VPN or the office network, connect first and try again.</td></tr>
+      <tr><td>The app needs a database…</td><td>Test <b>staging</b> instead, or ask a developer how to run it locally.</td></tr>
+      <tr><td>A setting is missing</td><td>Ask Claude to “check the project's settings” and get the value from a developer.</td></tr>
+      <tr><td>Port … is busy</td><td>Type <code>/qa-exit</code>, then try again.</td></tr>
+      <tr><td>I could not see your phone</td><td>Use a cable that carries data, check USB debugging is on, tap Allow on the phone. On Windows some phones need their USB driver (search “&lt;brand&gt; USB driver”).</td></tr>
+      <tr><td>Pairing did not work (Wi‑Fi)</td><td>Same Wi‑Fi (not a guest network). Open the pairing pop-up again (the code changes) and try once more.</td></tr>
+      <tr><td>Tap “Allow” on the “Allow USB debugging?” pop-up</td><td>Unlock the phone, tick “Always allow”, tap Allow.</td></tr>
+      <tr><td>…is a Play Store upload file (AAB)</td><td>Ask the developers for an <b>APK</b>.</td></tr>
+      <tr><td>…is a build for real iPhones (.ipa)</td><td>Ask for an iPhone <b>simulator</b> build (zipped .app), or use guided testing on your iPhone.</td></tr>
+      <tr><td>The virtual phone did not start</td><td>Open Android Studio → Device Manager and start it there once to see what's wrong.</td></tr>
+      <tr><td>The device is too busy to answer</td><td>A new virtual phone keeps setting itself up for a few minutes. Wait 2–3 minutes and try again.</td></tr>
+      <tr><td>Anything else</td><td>Copy the message to a developer, or try staging instead.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="faq">
+  <div class="sec-title"><h2>Questions</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <details id="faq-code" open><summary>Do I need to know how to code?</summary><div>No. You click on answers and read the report. Claude explains any technical word the first time it uses it.</div></details>
+  <details id="faq-break"><summary>Can it break the website or app I'm testing?</summary><div>No. The project's code is read-only, and production is look-only by default, enforced by the tool itself. If you choose full testing on production, Claude uses only your test account and can never buy or pay. On staging, Claude does use forms and test accounts, because that's what staging is for.</div></details>
+  <details id="faq-github"><summary>I don't have GitHub access. Can I still test?</summary><div>Yes. Paste the website's address instead: Claude clicks through it like a visitor. Code review and running it on your computer need the code.</div></details>
+  <details id="faq-iphone"><summary>Can it test my real iPhone automatically?</summary><div>No: Apple doesn't allow that without developer setup. Use guided testing on your iPhone (any computer), or the automatic simulator on a Mac.</div></details>
+  <details id="faq-windows"><summary>I'm on Windows. Can I test iPhone apps?</summary><div>Yes, with guided testing on your own iPhone. Automatic iPhone testing on a simulator needs a Mac.</div></details>
+  <details id="faq-reports"><summary>Where are my reports?</summary><div>In <code>workspace/&lt;project&gt;/results/&lt;date&gt;_&lt;place&gt;/report.html</code>. Claude gives you the exact path and can open it. <code>dashboard.html</code> in the qa-tool folder lists all of them.</div></details>
+  <details id="faq-several"><summary>Can I test several projects at once?</summary><div>Yes. Code checks run side by side. Website clicking takes turns, because there's one test browser.</div></details>
+  <details id="faq-latest"><summary>How do I get the newest version of a project?</summary><div>Just run <code>/qa</code> again and say you want the latest code. Claude updates its copy without touching anything else.</div></details>
+  <details id="faq-stop"><summary>Something is still running. How do I stop it?</summary><div>Type <code>/qa-exit</code>. Closing the Claude app stops everything too.</div></details>
+</section>
+
+<section id="glossary">
+  <div class="sec-title"><h2>Words explained</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table>
+    <tbody>
+      <tr><td>Staging</td><td>A copy of the site or app for testing, not used by real customers.</td></tr>
+      <tr><td>Production (prod)</td><td>The live site or app real customers use.</td></tr>
+      <tr><td>Local</td><td>Running the website on your own computer.</td></tr>
+      <tr><td>Smoke test</td><td>A quick check that the main things load and work.</td></tr>
+      <tr><td>Journey / flow</td><td>A task a user does from start to end, e.g. sign up, or buy something.</td></tr>
+      <tr><td>APK / AAB</td><td>Android app files. APK installs on a phone. AAB is only for uploading to the Play Store.</td></tr>
+      <tr><td>Simulator build / .ipa</td><td>iPhone app files. A simulator build runs on a virtual iPhone. An .ipa is for real iPhones.</td></tr>
+      <tr><td>Virtual phone / simulator</td><td>A phone that runs as a program on your computer.</td></tr>
+      <tr><td>USB / Wireless debugging</td><td>A phone setting that lets the computer control it for testing.</td></tr>
+      <tr><td>Finding</td><td>One issue in the report, with evidence.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<div class="pagenav"><a class="btn" href="safety.html"><span class="arr">←</span> Safety</a><a class="btn coral" href="maintainers.html">For maintainers <span class="arr">→</span></a></div>
+  </main>
+  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <footer class="foot">
+    <div class="fcols">
+      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
+      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
+      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg></span></div></div>
+    </div>
+    <div class="fbar">qa-tool · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+  </footer>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">
+  <div class="box">
+    <div class="row"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg><input id="q" type="search" placeholder="Search the guide…" autocomplete="off" aria-label="Search the guide"><button class="close" type="button">Esc</button></div>
+    <ul id="results"></ul>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

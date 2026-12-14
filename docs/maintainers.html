@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For maintainers · qa-tool guide</title>
+<meta name="description" content="How qa-tool is built: rules, commands, checkers, hooks, helper scripts and folders.">
+<meta name="theme-color" content="#9fcfcb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+  <div class="strip">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="links">
+      <a href="help.html#faq" class="hide-sm">FAQ</a>
+      <a href="maintainers.html">For maintainers</a>
+      <a href="#" data-search><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="qa-tool guide, home"><span class="oval">qa-tool</span><span class="spark"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></span></a>
+    <p class="tagline">A guide for QA testers</p>
+  </header>
+  <div class="navbar">
+    <div class="rules"></div>
+    <div class="navwrap">
+      <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false">☰ Menu</button>
+      <button class="menu-btn search-mobile" data-search aria-label="Search the guide"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get started</a>
+      <a href="run-a-test.html">Run a test</a>
+      <a href="phones.html">Phones</a>
+      <a href="daily-use.html">Daily use</a>
+      <a href="safety.html">Safety</a>
+      <a href="help.html">Help</a>
+      <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
+    </nav>
+    <div class="rules bottom"></div>
+  </div>
+  <main id="content" class="wrap">
+<header class="hero small">
+  <div><div class="crumbs"><a href="index.html">Home</a> / For maintainers</div><h1>For maintainers</h1><p>How qa-tool is built, for the people who keep it running.</p></div>
+  <div class="art wiggle" aria-hidden="true"><svg style="right:70px;top:0;width:170px" class="g g-wrench " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M40 160L120 80" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M40 160L120 80" stroke="#bfc7d6" stroke-width="20" stroke-linecap="round"/>
+  <path d="M146 22a44 44 0 00-40 62l-4 4 10 10 4-4a44 44 0 0062-40l-24 24-18-4-4-18z" fill="#bfc7d6" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="48" cy="152" r="7" fill="#111"/>
+</svg><svg style="right:20px;top:10px;width:46px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:250px;top:140px;width:38px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+</header>
+
+<section id="blocks">
+  <div class="sec-title"><h2>Building blocks</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table>
+    <tbody>
+      <tr><td>Rules &amp; tone</td><td><code>CLAUDE.md</code>: what Claude must and must never do.</td></tr>
+      <tr><td>Commands</td><td><code>.claude/skills/*/SKILL.md</code>: qa, qa-setup, qa-devices, qa-status, qa-exit, qa-report. Guided testing: <code>.claude/skills/qa/guided-testing.md</code>.</td></tr>
+      <tr><td>Checkers</td><td><code>.claude/agents/</code>: code-auditor, coverage-analyst, web-tester, mobile-tester.</td></tr>
+      <tr><td>Hooks</td><td><code>prod-guard.js</code> (production + phone safety), <code>app-guard.js</code> (projects read-only, secrets hidden), <code>session-start.js</code> / <code>session-end.js</code> (leftovers, stop all).</td></tr>
+      <tr><td>Network guard</td><td><code>scripts/lib/net-guard.js</code> blocks POST/PUT/PATCH/DELETE to production inside the test browser and generated tests. It fails closed.</td></tr>
+      <tr><td>Phone safety</td><td><code>scripts/lib/flow-guard.js</code> checks Maestro flows on production; risky button words live in <code>scripts/lib/risky.js</code>.</td></tr>
+      <tr><td>Tools</td><td>Playwright MCP (browser) and Maestro MCP (phones), configured in <code>.mcp.json</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="scripts">
+  <div class="sec-title"><h2>Helper scripts</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">Plain Node, one dependency (<code>yaml</code>), identical on Windows and macOS.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Script</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td><code>platform.js</code></td><td>What this computer can test</td></tr>
+      <tr><td><code>setup-check.js</code></td><td>The <code>/qa-setup</code> checklist (<code>--fix</code>)</td></tr>
+      <tr><td><code>devices.js</code></td><td>The QA's phones, cable wait, Wi‑Fi pairing</td></tr>
+      <tr><td><code>project.js</code></td><td>Projects: list, show, add, add-site (website address only), add-app, set, confirm, update</td></tr>
+      <tr><td><code>github.js</code></td><td>GitHub sign-in for private projects: status, login (browser + one-time code), wait, cancel, check. Used only for qa-tool's own downloads; the QA's Git settings are not changed.</td></tr>
+      <tr><td><code>env.js</code></td><td>Secrets: check, set, defaults, keys (never prints values)</td></tr>
+      <tr><td><code>install.js</code> · <code>start.js</code> · <code>stop.js</code> · <code>status.js</code></td><td>Install, start (registered before returning), stop whole process trees, list what's running</td></tr>
+      <tr><td><code>run.js</code></td><td>Results folders, set-url, set-device, confirm-prod (<code>--full</code> for full testing)</td></tr>
+      <tr><td><code>run-tests.js</code> · <code>run-flows.js</code></td><td>Run generated website tests / phone flows</td></tr>
+      <tr><td><code>android.js</code> · <code>ios.js</code></td><td>Phones, virtual phones, simulators, builds, install, launch, screenshot</td></tr>
+      <tr><td><code>manual.js</code></td><td>Guided testing screenshot inbox</td></tr>
+      <tr><td><code>report.js</code> · <code>open.js</code></td><td>findings.json → CSV, report.html, dashboard; open files</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="folders">
+  <div class="sec-title"><h2>Folders</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+<div class="tree">qa-tool/
+├─ CLAUDE.md, README.md, projects.yaml   <span class="k">rules, guide, every project</span>
+├─ .mcp.json                             <span class="k">browser + phone tools</span>
+├─ .claude/  skills/  agents/  hooks/
+├─ scripts/                              <span class="k">Node helpers (+ lib/)</span>
+├─ .qa/                                  <span class="k">running.json, devices.json, logs (ignored)</span>
+├─ docs/                                 <span class="k">this guide: one .html per page + assets/</span>
+└─ workspace/&lt;project&gt;/                  <span class="k">ignored by Git</span>
+   ├─ app/                               <span class="k">the project's code, READ-ONLY</span>
+   ├─ .env.qa                            <span class="k">its secrets</span>
+   ├─ builds/                            <span class="k">APK / simulator builds</span>
+   └─ results/&lt;date&gt;_&lt;env&gt;/
+      ├─ run.json  findings.json  findings.csv  report.html
+      ├─ parts/  notes/  screenshots/  tests/  inbox/</div>
+  <h3 id="finding">A finding</h3>
+<div class="cmd block">{
+  "project": "shop", "environment": "staging", "platform": "web",
+  "severity": "high", "category": "functional",
+  "file_or_url": "https://staging.shop.example/cart", "line": null,
+  "issue": "Checkout button does nothing with a discount code",
+  "steps": ["Add an item", "Apply SAVE10", "Press Checkout"],
+  "expected": "The payment page opens", "actual": "Nothing happens",
+  "suggested_fix": "…", "screenshot": "screenshots/checkout.png",
+  "found_by": "web-tester"
+}</div>
+</section>
+
+<section id="publishing">
+  <div class="sec-title"><h2>This guide</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <p>The guide is a small static site in <code>docs/</code>: one HTML file per page, sharing <code>assets/site.css</code>, <code>assets/site.js</code> and the search list in <code>assets/search-index.js</code>. There's no build step and nothing is loaded from other websites: the fonts (Oswald, Work Sans, Space Mono, Fraunces; SIL Open Font License) are in <code>assets/fonts/</code>, and the Apple, Android, GitHub and Windows logos come from Simple Icons (CC0) and are trademarks of their owners.</p>
+  <p>When you change a page's text, also update the matching entry in <code>assets/search-index.js</code> so search finds it. When you add a page, add it to the menu in every page's header.</p>
+  <h3 id="publish">Publishing it</h3>
+  <p>On GitHub: <b>Settings → Pages → Build and deployment → Deploy from a branch</b>, choose the main branch and the <code>/docs</code> folder, then Save.</p>
+</section>
+<div class="pagenav"><a class="btn" href="help.html"><span class="arr">←</span> Help</a></div>
+  </main>
+  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <footer class="foot">
+    <div class="fcols">
+      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
+      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
+      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg></span></div></div>
+    </div>
+    <div class="fbar">qa-tool · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+  </footer>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">
+  <div class="box">
+    <div class="row"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg><input id="q" type="search" placeholder="Search the guide…" autocomplete="off" aria-label="Search the guide"><button class="close" type="button">Esc</button></div>
+    <ul id="results"></ul>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

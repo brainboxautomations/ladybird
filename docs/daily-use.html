@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily use · qa-tool guide</title>
+<meta name="description" content="The qa-tool report, severity levels and every command.">
+<meta name="theme-color" content="#9fcfcb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+  <div class="strip">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="links">
+      <a href="help.html#faq" class="hide-sm">FAQ</a>
+      <a href="maintainers.html">For maintainers</a>
+      <a href="#" data-search><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="qa-tool guide, home"><span class="oval">qa-tool</span><span class="spark"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></span></a>
+    <p class="tagline">A guide for QA testers</p>
+  </header>
+  <div class="navbar">
+    <div class="rules"></div>
+    <div class="navwrap">
+      <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false">☰ Menu</button>
+      <button class="menu-btn search-mobile" data-search aria-label="Search the guide"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get started</a>
+      <a href="run-a-test.html">Run a test</a>
+      <a href="phones.html">Phones</a>
+      <a href="daily-use.html" aria-current="page">Daily use</a>
+      <a href="safety.html">Safety</a>
+      <a href="help.html">Help</a>
+      <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
+    </nav>
+    <div class="rules bottom"></div>
+  </div>
+  <main id="content" class="wrap">
+<header class="hero small">
+  <div><div class="crumbs"><a href="index.html">Home</a> / Daily use</div><h1>Daily use</h1><p>Reading the report, how bad an issue is, and every command you can type.</p></div>
+  <div class="art wiggle" aria-hidden="true"><svg style="right:70px;top:0;width:170px" class="g g-check " viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M60 4l13 9 16-1 6 15 14 8-3 16 7 14-11 12-1 16-15 5-9 13-15-5-15 5-9-13-15-5-1-16L4 66l7-14-3-16 14-8 6-15 16 1z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="34" fill="#fbf6ea" stroke="#111" stroke-width="5"/>
+  <path d="M43 61l12 12 23-26" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><svg style="right:10px;top:20px;width:44px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f3ebda" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:250px;top:130px;width:40px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+</header>
+
+<section id="report">
+  <div class="sec-title"><h2>The report</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">Every run creates a <b>report.html</b> that opens in any browser, even offline, and can be emailed as one file.</p></div>
+  <div class="mock" aria-label="Example report">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <b>QA report — shop · Staging</b>
+      <div style="color:var(--muted);font-size:.85rem;margin:2px 0 12px">Tested: https://staging.shop.example · Automated tests: 9 passed, 1 failed · Phone flows: 4 passed, 0 failed</div>
+      <div class="sev"><div class="c1"><b>0</b><span>Critical</span></div><div class="c2"><b>1</b><span>High</span></div><div class="c3"><b>4</b><span>Medium</span></div><div class="c4"><b>2</b><span>Low</span></div></div>
+      <div class="issue">
+        <span class="tag h">high</span><span class="tag">functional</span><span class="tag">web</span><span class="tag">F002 · web-tester</span>
+        <div style="font-weight:700;margin:8px 0 4px;color:#111">Checkout button does nothing when the cart has a discount code</div>
+        <div style="font-size:.88rem;color:var(--muted)">1. Add any item · 2. Apply code SAVE10 · 3. Press Checkout → <b>Expected</b> the payment page · <b>Actual</b> nothing happens, error in the console</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></g></svg></div><h3 id="summary">Summary</h3><p>How many issues at each severity, at a glance.</p></div>
+    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></g></svg></div><h3 id="filters">Filters</h3><p>By severity, category and platform, plus search.</p></div>
+    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></g></svg></div><h3 id="evidence">Evidence</h3><p>Steps to reproduce, expected vs actual, and a screenshot for each issue.</p></div>
+    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></g></svg></div><h3 id="copy-as-ticket">Copy as ticket</h3><p>One click, then paste straight into Jira, Linear and similar tools.</p></div>
+    <div class="card "><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></g></svg></div><h3 id="download-csv">Download CSV</h3><p>For Excel or Google Sheets.</p></div>
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></g></svg></div><h3 id="dashboard">Dashboard</h3><p><code>dashboard.html</code> lists every project and its latest reports.</p></div>
+  </div>
+  <h3 id="severity">How bad is it? (severity)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Severity</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td><b style="color:#c0283f">Critical</b></td><td>Data loss, a security hole, or payments/checkout or log in broken for everyone.</td></tr>
+      <tr><td><b style="color:#c24e0c">High</b></td><td>A main journey is broken or wrong for many users.</td></tr>
+      <tr><td><b style="color:#8a6100">Medium</b></td><td>Works but wrong in some cases, confusing, or a missing check.</td></tr>
+      <tr><td><b style="color:#2b5ea0">Low</b></td><td>Cosmetic: typos, small layout issues, polish.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Want to change something? Ask Claude, for example “mark F003 as low” or “remove F007, it's not a bug”, then type <code>/qa-report</code> to rebuild the report.</p>
+</section>
+
+<section id="commands">
+  <div class="sec-title"><h2>Commands</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/qa</code></td><td>Start a test. Asks a few questions, then does everything and stops it again.</td></tr>
+      <tr><td><code>/qa-setup</code></td><td>Checks this computer has what's needed and fixes what it can.</td></tr>
+      <tr><td><code>/qa-devices</code></td><td>Tell Claude which phones you have, and connect them.</td></tr>
+      <tr><td><code>/qa-status</code></td><td>What's running right now.</td></tr>
+      <tr><td><code>/qa-exit</code></td><td>Stop everything qa-tool started. Phones and simulators you opened yourself are left alone.</td></tr>
+      <tr><td><code>/qa-exit shop</code></td><td>Stop just one project.</td></tr>
+      <tr><td><code>/qa-report</code></td><td>Rebuild a report after changes, or reopen an old one.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip">Claude stops everything automatically at the end of each <code>/qa</code> unless you said “keep it running”. Closing Claude stops everything too. If something was left over (for example after a crash), Claude tells you the next time you open it.</div>
+</section>
+<div class="pagenav"><a class="btn" href="phones.html"><span class="arr">←</span> Phones</a><a class="btn coral" href="safety.html">Safety <span class="arr">→</span></a></div>
+  </main>
+  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <footer class="foot">
+    <div class="fcols">
+      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
+      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
+      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg></span></div></div>
+    </div>
+    <div class="fbar">qa-tool · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+  </footer>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">
+  <div class="box">
+    <div class="row"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg><input id="q" type="search" placeholder="Search the guide…" autocomplete="off" aria-label="Search the guide"><button class="close" type="button">Esc</button></div>
+    <ul id="results"></ul>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

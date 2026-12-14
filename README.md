@@ -239,7 +239,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 
 ## For developers maintaining qa-tool
 
-- Guide website: `docs/index.html` (one file, no outside dependencies). Publish it with GitHub Pages: **Settings → Pages → Deploy from a branch → main, `/docs`**. Keep it in step with this README when features change.
+- Guide website: `docs/` (8 linked pages sharing `docs/assets/`: styles, script, search list, fonts and logos; nothing loaded from other websites). Publish it with GitHub Pages: **Settings → Pages → Deploy from a branch → main, `/docs`**. Keep it in step with this README when features change.
 - Rules and tone for Claude: `CLAUDE.md`.
 - Slash commands: `.claude/skills/*/SKILL.md`. Checkers (subagents): `.claude/agents/*.md`.
 - Hooks (`.claude/hooks/`):

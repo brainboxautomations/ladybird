@@ -3,227 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>qa-tool — test websites and phone apps by chatting with Claude</title>
-<meta name="description" content="qa-tool lets QA testers audit websites, Android apps and iPhone apps by chatting with Claude. No coding needed.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
-:root{
-  --bg:#f7f8fc;--panel:#ffffff;--ink:#141a2e;--muted:#5b6479;--line:#e3e7f0;
-  --brand:#4f46e5;--brand-2:#7c3aed;--brand-soft:#eef0ff;
-  --ok:#0f9d6a;--ok-soft:#e7f8f0;--warn:#b7791f;--warn-soft:#fff6e5;--bad:#d1435b;--bad-soft:#fdecef;
-  --code:#f1f3f9;--shadow:0 1px 2px rgba(20,26,46,.05),0 8px 24px rgba(20,26,46,.06);
-  --radius:14px;--side:268px;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0d1020;--panel:#151a2e;--ink:#e8ebf5;--muted:#9aa3ba;--line:#262d46;
-  --brand:#8b85ff;--brand-2:#b28cff;--brand-soft:#1f2347;
-  --ok:#3ccf95;--ok-soft:#10291f;--warn:#f0b85a;--warn-soft:#2b2312;--bad:#ff7d93;--bad-soft:#2f1820;
-  --code:#1b2139;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
-}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
-code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
-code{background:var(--code);padding:.12em .4em;border-radius:6px}
-kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05em .4em;background:var(--panel)}
-h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
-h2{font-size:1.75rem;margin:0 0 .35em}
-h3{font-size:1.15rem;margin:1.6em 0 .5em}
-p{margin:.6em 0}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:99}
-
-/* ---------- layout ---------- */
-.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;overflow-y:auto;z-index:20}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--ink);margin:0 6px 18px}
-.logo svg{width:32px;height:32px}
-.side input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.92rem;margin-bottom:12px}
-.side nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);font-size:.93rem}
-.side nav a:hover{background:var(--brand-soft);color:var(--ink);text-decoration:none}
-.side nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
-.side nav .group{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 10px 4px;font-weight:700}
-main{margin-left:var(--side);max-width:1100px;padding:0 48px 80px}
-.menu{display:none}
-@media (max-width:960px){
-  .side{transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
-  .side.open{transform:none}
-  main{margin-left:0;padding:0 18px 60px}
-  .menu{display:flex;position:sticky;top:0;z-index:15;align-items:center;gap:10px;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;margin:0 -18px}
-  .menu button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit}
-}
-
-/* ---------- hero ---------- */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:center;margin:28px 0 8px;padding:56px 48px;border-radius:24px;color:#fff;overflow:hidden;
-  background:radial-gradient(1200px 400px at 10% -10%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#c026d3 100%)}
-.hero h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:0 0 .3em;max-width:16ch}
-.hero p{font-size:1.15rem;max-width:56ch;opacity:.95;margin:0}
-.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;border:0;cursor:pointer;font:inherit;font-weight:600}
-.btn.light{background:#fff;color:#3b2fd0}.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
-.btn:hover{text-decoration:none;filter:brightness(1.05)}
-.hero .chat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px;backdrop-filter:blur(6px);font-size:.88rem}
-.bubble{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:92%}
-.bubble.me{background:#fff;color:#2b2370;margin-left:auto;width:fit-content}
-.bubble.ai{background:rgba(15,12,60,.35)}
-@media (max-width:1180px){.hero{grid-template-columns:1fr}.hero .chat{display:none}}
-@media (max-width:640px){.hero{padding:36px 24px}}
-
-/* ---------- sections ---------- */
-section{padding:56px 0 8px;border-bottom:1px solid var(--line)}
-section:last-of-type{border-bottom:0}
-.lead{color:var(--muted);font-size:1.08rem;max-width:70ch}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:22px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.card h3{margin:.5em 0 .3em;font-size:1.05rem}
-.card p{color:var(--muted);margin:0;font-size:.95rem}
-.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;background:var(--brand-soft)}
-.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand);margin-left:6px;vertical-align:middle}
-.pill.mac{background:var(--warn-soft);color:var(--warn)}
-
-/* flow */
-.flow{display:flex;flex-wrap:wrap;gap:0;margin:26px 0;counter-reset:f}
-.flow div{flex:1 1 140px;position:relative;text-align:center;padding:18px 10px 0}
-.flow div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(79,70,229,.3)}
-.flow div::after{content:"";position:absolute;top:40px;left:calc(50% + 28px);right:calc(-50% + 28px);height:2px;background:var(--line)}
-.flow div:last-child::after{display:none}
-.flow b{display:block}.flow span{color:var(--muted);font-size:.88rem}
-@media (max-width:640px){.flow div::after{display:none}}
-
-/* steps */
-ol.steps{list-style:none;padding:0;margin:18px 0;counter-reset:s}
-ol.steps>li{position:relative;padding:4px 0 18px 54px;border-left:2px solid var(--line);margin-left:18px}
-ol.steps>li:last-child{border-left-color:transparent}
-ol.steps>li::before{counter-increment:s;content:counter(s);position:absolute;left:-19px;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel);border:2px solid var(--brand);color:var(--brand)}
-ol.steps>li>b:first-child{display:block;font-size:1.02rem}
-
-/* callouts */
-.note{border-radius:12px;padding:14px 16px 14px 48px;margin:18px 0;position:relative;border:1px solid var(--line);background:var(--panel)}
-.note::before{position:absolute;left:16px;top:13px;font-size:1.15rem}
-.note.tip{background:var(--brand-soft);border-color:transparent}.note.tip::before{content:"💡"}
-.note.safe{background:var(--ok-soft);border-color:transparent}.note.safe::before{content:"🛡️"}
-.note.warn{background:var(--warn-soft);border-color:transparent}.note.warn::before{content:"⚠️"}
-.note.no{background:var(--bad-soft);border-color:transparent}.note.no::before{content:"⛔"}
-
-/* code with copy */
-.cmd{position:relative;background:#11152a;color:#e6e9ff;border-radius:12px;padding:14px 56px 14px 16px;margin:12px 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre}
-.cmd .c{color:#8a93b8}
-.copy{position:absolute;top:8px;right:8px;border:1px solid #333a5e;background:#1c2240;color:#cfd5ff;border-radius:8px;padding:4px 9px;font-size:.78rem;cursor:pointer}
-.copy:hover{background:#262d55}
-
-/* tabs */
-.tabs{margin:18px 0}
-.tabs [role=tablist]{display:inline-flex;gap:4px;background:var(--code);padding:4px;border-radius:12px}
-.tabs [role=tab]{border:0;background:transparent;color:var(--muted);padding:7px 16px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
-.tabs [role=tab][aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
-.tabs [role=tabpanel]{padding-top:6px}
-.tabs [role=tabpanel][hidden]{display:none}
-
-/* tables */
-.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:.94rem}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--code);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-tr:last-child td{border-bottom:0}
-td:first-child{white-space:nowrap}
-
-/* matrix */
-.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.maybe{color:var(--warn);font-weight:700}
-
-/* report mock */
-.mock{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin:20px 0}
-.mock .bar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--code)}
-.mock .bar i{width:11px;height:11px;border-radius:50%;background:#f87171}.mock .bar i:nth-child(2){background:#fbbf24}.mock .bar i:nth-child(3){background:#34d399}
-.mock .body{padding:18px}
-.sev{display:flex;gap:10px;flex-wrap:wrap}
-.sev div{flex:1 1 90px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.sev b{display:block;font-size:1.4rem}.sev span{font-size:.8rem;color:var(--muted)}
-.c1 b{color:#d1435b}.c2 b{color:#e8590c}.c3 b{color:#b7791f}.c4 b{color:#2b6cb0}
-.issue{border:1px solid var(--line);border-left:4px solid #e8590c;border-radius:12px;padding:12px 14px;margin-top:14px}
-.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--code);margin-right:4px;color:var(--muted)}
-.tag.h{background:#e8590c;color:#fff}
-
-/* faq */
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:10px 0}
-summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--muted)}
-details[open] summary::after{content:"–"}
-details>div{padding:0 0 14px;color:var(--muted)}
-
-.tree{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;white-space:pre;overflow-x:auto;line-height:1.55}
-.tree .k{color:var(--muted)}
-footer{margin:40px 0 0;color:var(--muted);font-size:.9rem;text-align:center}
-.hidden-by-search{display:none!important}
-mark{background:#fde68a;color:#111;border-radius:3px}
-</style>
+<title>Home · qa-tool guide</title>
+<meta name="description" content="qa-tool: test websites and phone apps by chatting with Claude. No code needed.">
+<meta name="theme-color" content="#9fcfcb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-
-<aside class="side" id="side" aria-label="Contents">
-  <a class="logo" href="#top">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M18 33l9 9 19-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    qa-tool
-  </a>
-  <input id="q" type="search" placeholder="Search the guide…" aria-label="Search the guide">
-  <nav id="toc">
-    <div class="group">Start here</div>
-    <a href="#what">What it does</a>
-    <a href="#how">How it works</a>
-    <a href="#setup">One-time setup</a>
-    <a href="#devices">Your phones</a>
-    <div class="group">Testing</div>
-    <a href="#run">Running a test</a>
-    <a href="#where">Local, staging, production</a>
-    <a href="#android">Android apps</a>
-    <a href="#iphone">iPhone apps</a>
-    <a href="#guided">Guided testing</a>
-    <a href="#report">The report</a>
-    <div class="group">Reference</div>
-    <a href="#commands">Commands</a>
-    <a href="#safety">Safety rules</a>
-    <a href="#trouble">When something goes wrong</a>
-    <a href="#faq">FAQ</a>
-    <a href="#glossary">Words explained</a>
-    <a href="#maintainers">For maintainers</a>
-  </nav>
-</aside>
-
-<main id="content">
-<div class="menu"><button id="menuBtn" aria-controls="side" aria-expanded="false">☰ Contents</button><b>qa-tool guide</b></div>
-
-<header class="hero" id="top">
+<div class="page">
+  <div class="strip">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="links">
+      <a href="help.html#faq" class="hide-sm">FAQ</a>
+      <a href="maintainers.html">For maintainers</a>
+      <a href="#" data-search><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="qa-tool guide, home"><span class="oval">qa-tool</span><span class="spark"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></span></a>
+    <p class="tagline">A guide for QA testers</p>
+  </header>
+  <div class="navbar">
+    <div class="rules"></div>
+    <div class="navwrap">
+      <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false">☰ Menu</button>
+      <button class="menu-btn search-mobile" data-search aria-label="Search the guide"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="get-started.html">Get started</a>
+      <a href="run-a-test.html">Run a test</a>
+      <a href="phones.html">Phones</a>
+      <a href="daily-use.html">Daily use</a>
+      <a href="safety.html">Safety</a>
+      <a href="help.html">Help</a>
+      <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
+    </nav>
+    <div class="rules bottom"></div>
+  </div>
+  <main id="content" class="wrap">
+<header class="hero">
+  <div class="art wiggle" aria-hidden="true">
+    <svg style="left:0;top:40px;width:330px" class="g spin-slow" viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="#f3ebda" stroke-width="1.6" opacity=".85"><ellipse cx="100" cy="60" rx="92" ry="34"/><ellipse cx="100" cy="60" rx="64" ry="22"/><ellipse cx="100" cy="60" rx="36" ry="12"/></g><g fill="#f6c94c" stroke="#111" stroke-width="1.5"><circle cx="12" cy="56" r="6"/><circle cx="160" cy="44" r="5"/><circle cx="70" cy="80" r="4"/></g></svg>
+    <svg style="left:70px;top:0;width:210px" class="g g-bug " viewBox="0 0 240 262" aria-hidden="true">
+  <g class="leg legs-l" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M88 98 62 84 46 96 36 92"/><path d="M66 156 38 146 22 164 14 162"/><path d="M74 212 48 224 38 248 30 252"/><circle cx="62" cy="84" r="5.5" fill="#111"/><circle cx="38" cy="146" r="5.5" fill="#111"/><circle cx="48" cy="224" r="5.5" fill="#111"/></g>
+  <g class="leg legs-r" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M152 98 178 84 194 96 204 92"/><path d="M174 156 202 146 218 164 226 162"/><path d="M166 212 192 224 202 248 210 252"/><circle cx="178" cy="84" r="5.5" fill="#111"/><circle cx="202" cy="146" r="5.5" fill="#111"/><circle cx="192" cy="224" r="5.5" fill="#111"/></g>
+  <g class="ant" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M108 44C100 24 84 14 66 18"/><path d="M132 44C140 24 156 14 174 18"/><ellipse cx="63" cy="18" rx="8" ry="6.5" fill="#111" stroke="none" transform="rotate(-20 63 18)"/><ellipse cx="177" cy="18" rx="8" ry="6.5" fill="#111" stroke="none" transform="rotate(20 177 18)"/></g>
+  <path d="M120 106C84 106 56 132 56 174 56 218 86 250 120 252Z" fill="#e8664a" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M120 106C156 106 184 132 184 174 184 218 154 250 120 252Z" fill="#e8664a" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="#111"><circle cx="94" cy="150" r="11"/><circle cx="84" cy="197" r="8"/><circle cx="105" cy="227" r="7"/><circle cx="146" cy="150" r="11"/><circle cx="156" cy="197" r="8"/><circle cx="135" cy="227" r="7"/></g>
+  <g stroke="#111" stroke-width="4" stroke-linecap="round"><path d="M178 188l-12-4M172 206l-12-6M162 222l-10-8M148 236l-8-10"/></g>
+  <path d="M70 162C72 140 86 124 104 117" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="178" r="3.6" fill="#fff"/>
+  <path d="M120 108V252" stroke="#111" stroke-width="6"/>
+  <path d="M82 84Q120 70 158 84L166 110Q120 126 74 110Z" fill="#24304b" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M92 91Q108 83 124 83" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <circle cx="104" cy="101" r="4.5" fill="#f6c94c"/><circle cx="136" cy="101" r="4.5" fill="#f6c94c"/>
+  <g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M111 40C104 30 108 21 116 24"/><path d="M129 40C136 30 132 21 124 24"/></g>
+  <ellipse cx="120" cy="60" rx="31" ry="24" fill="#f6c94c" stroke="#111" stroke-width="7"/>
+  <path d="M104 47Q112 41 123 41" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+  <circle cx="102" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="104" cy="61" r="4.2" fill="#111"/><circle cx="105.5" cy="59" r="1.4" fill="#fff"/>
+  <circle cx="138" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="136" cy="61" r="4.2" fill="#111"/><circle cx="137.5" cy="59" r="1.4" fill="#fff"/>
+</svg>
+    <svg style="left:190px;top:150px;width:190px" class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg>
+    <svg style="left:0;top:250px;width:60px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+    <svg style="left:300px;top:0;width:50px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+    <svg style="left:330px;top:300px;width:32px" class="g twinkle d3" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f3ebda" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+  </div>
   <div>
-  <h1>Test websites and phone apps by chatting.</h1>
-  <p>qa-tool turns Claude into your testing partner. Pick a project, answer a few questions, and get a clear report with screenshots and steps to reproduce. You don't write or change any code.</p>
-  <div class="cta">
-    <a class="btn light" href="#setup">Get set up →</a>
-    <a class="btn ghost" href="#run">Run your first test</a>
-  </div>
-  </div>
-  <div class="chat" aria-hidden="true">
-    <div class="bubble me">/qa shop --env staging</div>
-    <div class="bubble ai">Starting the website… Testing login… Testing checkout…</div>
-    <div class="bubble ai">Done. 7 issues: 1 high, 4 medium, 2 low. The report is ready.</div>
-    <div class="bubble ai">Stopped everything. Nothing is running now.</div>
+    <h1>Test any app.<span class="hl">No code needed.</span></h1>
+    <p>qa-tool turns Claude into your testing partner. Pick a project, answer a few questions, and get a clear report with screenshots and steps to reproduce. You don't write or change any code.</p>
+    <div class="btns"><a class="btn" href="get-started.html">Get set up <span class="arr">→</span></a><a class="btn ghost" href="run-a-test.html">Run your first test</a></div>
   </div>
 </header>
+<div class="pager" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<!-- ================= WHAT ================= -->
-<section id="what">
-  <h2>What it does</h2>
-  <p class="lead">One folder, one chat, many projects. qa-tool checks other teams' websites and apps and writes up what it finds, in plain language.</p>
-  <div class="grid">
-    <div class="card"><div class="ico">🌐</div><h3>Websites</h3><p>Clicks through the main journeys in a test browser, checks errors, broken links and layout, and saves real automated tests.</p></div>
-    <div class="card"><div class="ico">🤖</div><h3>Android apps</h3><p>Taps through the app on your Android phone (cable or Wi‑Fi) or on a virtual phone.</p></div>
-    <div class="card"><div class="ico">🍎</div><h3>iPhone apps <span class="pill mac">Mac</span></h3><p>Fully automatic on an iPhone simulator, a virtual iPhone on your Mac.</p></div>
-    <div class="card"><div class="ico">🧭</div><h3>Guided testing</h3><p>On your own iPhone (or any phone) Claude tells you what to tap and writes up what you see. Works on Windows too.</p></div>
-    <div class="card"><div class="ico">🔍</div><h3>Code review</h3><p>Reads the project's code for bugs, missing checks and security problems, and explains them in plain words.</p></div>
-    <div class="card"><div class="ico">🧪</div><h3>Test coverage</h3><p>Runs the project's own automated tests and tells you which features are well tested and which aren't.</p></div>
+<section id="how">
+  <div class="sec-title"><h2>How qa-tool works</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">You type <code>/qa</code> and click on answers. Claude does the rest and keeps you posted with short updates.</p></div>
+  <div class="steps3">
+    <div class="step3 wiggle"><div class="pic p1"><svg class="g g-phone " viewBox="0 0 124 214" aria-hidden="true">
+  <rect x="6" y="6" width="112" height="202" rx="22" fill="#f6c94c" stroke="#111" stroke-width="7"/>
+  <rect x="18" y="26" width="88" height="152" rx="8" fill="#fbf6ea" stroke="#111" stroke-width="5"/>
+  <rect x="48" y="14" width="28" height="6" rx="3" fill="#111"/>
+  <path class="tick" d="M38 86l16 16 32-36" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 130h48M38 148h30" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+  <rect x="46" y="190" width="32" height="6" rx="3" fill="#111"/>
+</svg><span class="badge"><small>Step</small>01</span></div><h3 id="pick-a-project">Pick a project</h3><p>Paste the website's address, or the code address if you have access. Claude works out the rest.</p><div class="tags">website · android · iphone</div></div>
+    <div class="step3 wiggle"><div class="pic p2"><svg class="g g-bug " viewBox="0 0 240 262" aria-hidden="true">
+  <g class="leg legs-l" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M88 98 62 84 46 96 36 92"/><path d="M66 156 38 146 22 164 14 162"/><path d="M74 212 48 224 38 248 30 252"/><circle cx="62" cy="84" r="5.5" fill="#111"/><circle cx="38" cy="146" r="5.5" fill="#111"/><circle cx="48" cy="224" r="5.5" fill="#111"/></g>
+  <g class="leg legs-r" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M152 98 178 84 194 96 204 92"/><path d="M174 156 202 146 218 164 226 162"/><path d="M166 212 192 224 202 248 210 252"/><circle cx="178" cy="84" r="5.5" fill="#111"/><circle cx="202" cy="146" r="5.5" fill="#111"/><circle cx="192" cy="224" r="5.5" fill="#111"/></g>
+  <g class="ant" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M108 44C100 24 84 14 66 18"/><path d="M132 44C140 24 156 14 174 18"/><ellipse cx="63" cy="18" rx="8" ry="6.5" fill="#111" stroke="none" transform="rotate(-20 63 18)"/><ellipse cx="177" cy="18" rx="8" ry="6.5" fill="#111" stroke="none" transform="rotate(20 177 18)"/></g>
+  <path d="M120 106C84 106 56 132 56 174 56 218 86 250 120 252Z" fill="#e8664a" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M120 106C156 106 184 132 184 174 184 218 154 250 120 252Z" fill="#e8664a" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="#111"><circle cx="94" cy="150" r="11"/><circle cx="84" cy="197" r="8"/><circle cx="105" cy="227" r="7"/><circle cx="146" cy="150" r="11"/><circle cx="156" cy="197" r="8"/><circle cx="135" cy="227" r="7"/></g>
+  <g stroke="#111" stroke-width="4" stroke-linecap="round"><path d="M178 188l-12-4M172 206l-12-6M162 222l-10-8M148 236l-8-10"/></g>
+  <path d="M70 162C72 140 86 124 104 117" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="178" r="3.6" fill="#fff"/>
+  <path d="M120 108V252" stroke="#111" stroke-width="6"/>
+  <path d="M82 84Q120 70 158 84L166 110Q120 126 74 110Z" fill="#24304b" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M92 91Q108 83 124 83" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <circle cx="104" cy="101" r="4.5" fill="#f6c94c"/><circle cx="136" cy="101" r="4.5" fill="#f6c94c"/>
+  <g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M111 40C104 30 108 21 116 24"/><path d="M129 40C136 30 132 21 124 24"/></g>
+  <ellipse cx="120" cy="60" rx="31" ry="24" fill="#f6c94c" stroke="#111" stroke-width="7"/>
+  <path d="M104 47Q112 41 123 41" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+  <circle cx="102" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="104" cy="61" r="4.2" fill="#111"/><circle cx="105.5" cy="59" r="1.4" fill="#fff"/>
+  <circle cx="138" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="136" cy="61" r="4.2" fill="#111"/><circle cx="137.5" cy="59" r="1.4" fill="#fff"/>
+</svg><span class="badge"><small>Step</small>02</span></div><h3 id="claude-tests-it">Claude tests it</h3><p>Clicks through the site, taps through the app, reads the code.</p><div class="tags">browser · phone · code</div></div>
+    <div class="step3 wiggle"><div class="pic p3"><svg class="g g-check " viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M60 4l13 9 16-1 6 15 14 8-3 16 7 14-11 12-1 16-15 5-9 13-15-5-15 5-9-13-15-5-1-16L4 66l7-14-3-16 14-8 6-15 16 1z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="34" fill="#fbf6ea" stroke="#111" stroke-width="5"/>
+  <path d="M43 61l12 12 23-26" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><span class="badge"><small>Step</small>03</span></div><h3 id="read-the-report">Read the report</h3><p>Every issue with steps, expected vs actual, and a screenshot.</p><div class="tags">report · csv · screenshots</div></div>
   </div>
-  <h3>What can I test on my computer?</h3>
+  <div class="flow">
+    <div><b>Pick</b><span>a project and where to test it</span></div>
+    <div><b>Prepare</b><span>downloads, installs, starts the app</span></div>
+    <div><b>Read</b><span>the code to find what matters</span></div>
+    <div><b>Test</b><span>clicks or taps through it</span></div>
+    <div><b>Report</b><span>issues, screenshots, steps</span></div>
+    <div><b>Clean up</b><span>stops everything again</span></div>
+  </div>
+  <div class="note safe">The projects you test are <b>never changed</b>, and on <b>production</b> (the live site customers use) Claude only looks, unless you choose full testing with a test account. Even then it never buys or pays. These rules are built in, not just promises. See <a href="safety.html">Safety rules</a>.</div>
+</section>
+
+<section id="what">
+  <div class="sec-title"><h2>What it does</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">One folder, one chat, many projects. qa-tool checks other teams' websites and apps and writes up what it finds, in plain language.</p></div>
+  <div class="grid">
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg></div><h3 id="websites">Websites</h3><p>Clicks through the main journeys in a test browser, checks errors, broken links and layout, and saves real automated tests.</p></div>
+    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></div><h3 id="android-apps">Android apps</h3><p>Taps through the app on your Android phone (cable or Wi‑Fi) or on a virtual phone.</p></div>
+    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></div><h3 id="iphone-apps-mac">iPhone apps <span class="pill mac"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Mac</span></h3><p>Fully automatic on an iPhone simulator, a virtual iPhone on your Mac.</p></div>
+    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></g></svg></div><h3 id="guided-testing">Guided testing</h3><p>On your own iPhone (or any phone) Claude tells you what to tap and writes up what you see. Works on Windows too.</p></div>
+    <div class="card "><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g></svg></div><h3 id="code-review">Code review</h3><p>Reads the project's code for bugs, missing checks and security problems, and explains them in plain words.</p></div>
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2h12.4a1.5 1.5 0 001.3-2L14 9V3M7 15h10"/></g></svg></div><h3 id="test-coverage">Test coverage</h3><p>Runs the project's own automated tests and tells you which features are well tested and which aren't.</p></div>
+  </div>
+  <h3 id="computer">What can I test on my computer?</h3>
   <div class="tbl"><table>
-    <thead><tr><th>What</th><th>Mac</th><th>Windows</th></tr></thead>
+    <thead><tr><th>What</th><th><svg class="th-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Mac</th><th><svg class="th-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></svg> Windows</th></tr></thead>
     <tbody>
       <tr><td>Websites</td><td class="yes">✓ automatic</td><td class="yes">✓ automatic</td></tr>
       <tr><td>Android, on your phone</td><td class="yes">✓ automatic</td><td class="yes">✓ automatic</td></tr>
@@ -236,503 +157,59 @@ mark{background:#fde68a;color:#111;border-radius:3px}
   <p><span class="yes">✓ automatic</span>: Claude does the tapping. <span class="maybe">◐ guided</span>: you tap, Claude guides you and writes the report.</p>
 </section>
 
-<!-- ================= HOW ================= -->
-<section id="how">
-  <h2>How it works</h2>
-  <p class="lead">You type <code>/qa</code> and click on answers. Claude does the rest and keeps you posted with short updates.</p>
-  <div class="flow">
-    <div><b>Pick</b><span>a project and where to test it</span></div>
-    <div><b>Prepare</b><span>downloads, installs, starts the app</span></div>
-    <div><b>Read</b><span>the code to find what matters</span></div>
-    <div><b>Test</b><span>clicks or taps through it</span></div>
-    <div><b>Report</b><span>issues, screenshots, steps</span></div>
-    <div><b>Clean up</b><span>stops everything again</span></div>
-  </div>
-  <div class="note safe">The projects you test are <b>never changed</b>, and on <b>production</b> (the live site customers use) Claude only looks, unless you choose full testing with a test account. Even then it never buys or pays. These rules are built in, not just promises. See <a href="#safety">Safety rules</a>.</div>
-</section>
-
-<!-- ================= SETUP ================= -->
-<section id="setup">
-  <h2>One-time setup</h2>
-  <p class="lead">About 15 minutes for websites. Phone testing is optional and adds a bit more.</p>
-
-  <div class="tabs" data-os-tabs>
-    <div role="tablist" aria-label="Your computer">
-      <button role="tab" aria-selected="true" aria-controls="os-mac" id="t-mac">🍎 Mac</button>
-      <button role="tab" aria-selected="false" aria-controls="os-win" id="t-win" tabindex="-1">🪟 Windows</button>
-    </div>
-    <div role="tabpanel" id="os-mac" aria-labelledby="t-mac">
-      <ol class="steps">
-        <li><b>Install the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in.</li>
-        <li><b>Install Node.js</b>From <a href="https://nodejs.org">nodejs.org</a>, download the <b>LTS</b> version and install it with the default options. It runs qa-tool's helpers.</li>
-        <li><b>Install Git</b>Open the <b>Terminal</b> app, type this and press Enter, then follow the pop-up:
-          <div class="cmd">xcode-select --install</div></li>
-        <li><b>Get the qa-tool folder</b>Ask a developer, or download it as a ZIP from where your team keeps it and unzip it, for example into Documents.</li>
-        <li><b>Open it in Claude</b>In the Claude app go to <b>Code</b> and choose the <code>qa-tool</code> folder.</li>
-        <li><b>Type <code>/qa-setup</code></b>Claude checks everything and shows ✅ ready / ❌ missing, with exactly what to do. It can install the helpers and the test browser for you.</li>
-      </ol>
-    </div>
-    <div role="tabpanel" id="os-win" aria-labelledby="t-win" hidden>
-      <ol class="steps">
-        <li><b>Install the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in.</li>
-        <li><b>Install Node.js</b>From <a href="https://nodejs.org">nodejs.org</a>, download the <b>LTS</b> version and install it with the default options.</li>
-        <li><b>Install Git</b>From <a href="https://git-scm.com/download/win">git-scm.com/download/win</a>. Keep all the default options.</li>
-        <li><b>Get the qa-tool folder</b>Ask a developer, or download it as a ZIP from where your team keeps it and unzip it, for example into Documents.</li>
-        <li><b>Open it in Claude</b>In the Claude app go to <b>Code</b> and choose the <code>qa-tool</code> folder.</li>
-        <li><b>Type <code>/qa-setup</code></b>Claude checks everything and shows ✅ ready / ❌ missing, with exactly what to do. It can install the helpers and the test browser for you.</li>
-      </ol>
-    </div>
-  </div>
-
-  <div class="note tip">Claude may ask permission before running a command. For qa-tool's own helpers that's safe: choose <b>Allow</b>.</div>
-  <div class="note safe"><b>No GitHub access? No problem.</b> To test a website you only need its address: paste it and Claude clicks through it like a visitor.</div>
-  <div class="note warn"><b>Private GitHub projects:</b> if you do have access, Claude opens GitHub's sign-in page for you. Paste the one-time code shown in the chat (it's already copied), press <i>Continue</i>, then <i>Authorize GitHub CLI</i>. No password is typed in the chat. If your account can't see the project, ask a developer to add you with <b>Read</b> access.</div>
-
-  <h3>Optional: Android apps</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Install</th><th>How</th></tr></thead>
-    <tbody>
-      <tr><td><b>Android Studio</b></td><td>From <a href="https://developer.android.com/studio">developer.android.com/studio</a>. Open it once and let it finish setting up. For virtual phones: <b>Device Manager → +</b> → pick a phone (e.g. Pixel) → Next → Finish.</td></tr>
-      <tr><td><b>Maestro</b> (taps through apps)</td><td><b>Mac:</b> in Terminal run <code>curl -fsSL "https://get.maestro.mobile.dev" | bash</code>. <b>Windows:</b> follow <a href="https://docs.maestro.dev">docs.maestro.dev</a>.</td></tr>
-      <tr><td><b>Java 17+</b></td><td>Usually already there. If <code>/qa-setup</code> says it's missing, install “Temurin 17 LTS” from <a href="https://adoptium.net">adoptium.net</a>.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3>Optional: iPhone apps on a simulator <span class="pill mac">Mac only</span></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Install</th><th>How</th></tr></thead>
-    <tbody>
-      <tr><td><b>Xcode</b></td><td>From the Mac App Store. It's large, so allow an hour. Open it once, agree to the license, and when it offers iOS, click <b>Get</b>.</td></tr>
-      <tr><td><b>Maestro</b></td><td>Same as for Android above.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Then type <code>/qa-setup</code> again. Guided testing on your own iPhone needs <b>no setup at all</b>.</p>
-</section>
-
-<!-- ================= DEVICES ================= -->
-<section id="devices">
-  <h2>Your phones</h2>
-  <p class="lead">The first time you type <code>/qa</code>, Claude asks one question: <b>“Which phones do you have for testing?”</b> Your computer is detected automatically. Claude remembers the answer and only offers what you can really test. To change it later (new phone, new computer), type <code>/qa-devices</code>.</p>
-
-  <div class="tabs">
-    <div role="tablist" aria-label="Phone">
-      <button role="tab" aria-selected="true" aria-controls="ph-usb" id="t-usb">🔌 Android, cable</button>
-      <button role="tab" aria-selected="false" aria-controls="ph-wifi" id="t-wifi" tabindex="-1">📶 Android, Wi‑Fi</button>
-      <button role="tab" aria-selected="false" aria-controls="ph-ios" id="t-ios" tabindex="-1">🍎 iPhone</button>
-    </div>
-    <div role="tabpanel" id="ph-usb" aria-labelledby="t-usb">
-      <ol class="steps">
-        <li><b>Turn on Developer options</b>Settings → About phone → tap <b>Build number</b> 7 times until it says “You are now a developer”. On Samsung: Settings → About phone → Software information → Build number.</li>
-        <li><b>Turn on USB debugging</b>Settings → System → Developer options → <b>USB debugging</b> (Samsung: Settings → Developer options).</li>
-        <li><b>Plug the phone in</b>Use a cable that carries data (some only charge).</li>
-        <li><b>Tap “Allow”</b>The phone asks “Allow USB debugging?”. Tick <b>Always allow from this computer</b> and tap Allow. Claude tells you when it can see your phone ✅.</li>
-      </ol>
-    </div>
-    <div role="tabpanel" id="ph-wifi" aria-labelledby="t-wifi" hidden>
-      <p>No cable needed. Works on <b>Android 11 or newer</b>.</p>
-      <ol class="steps">
-        <li><b>Turn on Developer options</b>Same as with a cable: tap <b>Build number</b> 7 times.</li>
-        <li><b>Same Wi‑Fi</b>The phone and the computer must be on the same Wi‑Fi (not a guest network).</li>
-        <li><b>Open Wireless debugging</b>Developer options → <b>Wireless debugging</b> → turn it on → tap it → <b>Pair device with pairing code</b>.</li>
-        <li><b>Type what you see into the chat</b>The “IP address &amp; Port” and the 6-digit code, e.g. <code>192.168.1.20:37123 482915</code>. Claude pairs and connects. It never repeats your code back.</li>
-      </ol>
-      <div class="note tip">Wireless debugging switches off when the phone restarts or changes Wi‑Fi. Then you just pair again, which takes a minute.</div>
-    </div>
-    <div role="tabpanel" id="ph-ios" aria-labelledby="t-ios" hidden>
-      <p>A real iPhone <b>can't be controlled automatically</b> (Apple doesn't allow it without developer setup). You have two good options:</p>
-      <div class="grid">
-        <div class="card"><div class="ico">🧭</div><h3>Guided testing</h3><p>On any computer. Claude tells you what to tap, you say what happened and send screenshots, and Claude writes the report. <a href="#guided">How it works →</a></p></div>
-        <div class="card"><div class="ico">💻</div><h3>Simulator <span class="pill mac">Mac</span></h3><p>A virtual iPhone on your Mac, fully automatic. Needs a “simulator build” from the developers. <a href="#iphone">Details →</a></p></div>
+<section id="chat">
+  <div class="sec-title"><h2>A test, in short</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">While it works you see short updates. At the end Claude tells you how many issues it found, the top ones, and where the report is.</p></div>
+  <div class="grid two">
+    <div class="card" style="background:var(--navy)"><div class="chat">
+      <div class="bubble me">/qa shop --env staging</div>
+      <div class="bubble ai">Starting the website… Testing login… Testing checkout…</div>
+      <div class="bubble ai">Done. 7 issues: 1 high, 4 medium, 2 low. The report is ready.</div>
+      <div class="bubble ai">Stopped everything. Nothing is running now.</div>
+    </div></div>
+    <div>
+      <div class="next" style="grid-template-columns:1fr;margin-top:0">
+        <a href="get-started.html"><b>Get set up →</b><span>About 15 minutes for websites. Phone testing is optional.</span></a>
+        <a href="run-a-test.html"><b>Run your first test →</b><span>Type /qa and click on the answers.</span></a>
+        <a href="safety.html"><b>How it stays safe →</b><span>Enforced by the tool itself, so a slip in the chat can't break them.</span></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= RUN ================= -->
-<section id="run">
-  <h2>Running a test</h2>
-  <p class="lead">Type <b><code>/qa</code></b> and click on the answers. Each question only shows options that work for you.</p>
-  <ol class="steps">
-    <li><b>Which project?</b>Pick one, or choose <i>Add a new project</i> and paste <b>the website's address</b> (easiest), or its GitHub/GitLab address if you have code access. For an app without code (just a build file or a store app), choose <i>A phone app</i>. Without code Claude can't run the site on your computer or read its code, but it tests everything a visitor can.</li>
-    <li><b>Where?</b>On this computer (local), staging, or production (look only, or full testing with a test account). <a href="#where">What's the difference?</a></li>
-    <li><b>What?</b>Any mix of: click through the website, tap through the Android or iPhone app, read the code for bugs, run the project's own automated tests.</li>
-    <li><b>How deep?</b><b>Full audit</b> (20–40 min), <b>quick smoke test</b> (about 5 min: does it load, do the main pages/screens work), or <b>code review only</b>.</li>
-  </ol>
-  <p>While it works you see short updates like <i>Installing… Starting the app… Testing login… Done.</i> At the end Claude tells you how many issues it found, the top ones, and where the report is.</p>
-
-  <h3>Adding a new project</h3>
-  <p>The first time, Claude works out what kind of project it is and checks with you in plain words (for example “It's a Next.js website. Is that right?”). It asks for the staging and production addresses and where test accounts come from.</p>
-  <div class="note safe">If the project needs secret settings (API keys and similar), Claude asks for them <b>one at a time</b>. Get them from the project's developers. They're saved on your computer only, and Claude replies just “Saved.” without ever showing them again.</div>
-
-  <h3>Shortcuts for later</h3>
-  <div class="cmd">/qa shop --env staging --quick   <span class="c"># quick check of "shop" on staging</span></div>
-  <div class="cmd">/qa shop --only code              <span class="c"># just read the code</span></div>
-  <div class="cmd">/qa shop --only android,e2e       <span class="c"># the Android app and the website</span></div>
-  <div class="cmd">/qa shop --keep                   <span class="c"># leave the app running afterwards</span></div>
-  <div class="tbl"><table>
-    <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><code>--env local|staging|prod</code></td><td>Where to test</td></tr>
-      <tr><td><code>--only …</code></td><td><code>e2e</code> website · <code>android</code> · <code>ios</code> (simulator) · <code>ios-guided</code> / <code>android-guided</code> (your own phone) · <code>code</code> · <code>coverage</code>. Combine with commas.</td></tr>
-      <tr><td><code>--quick</code></td><td>Quick smoke test</td></tr>
-      <tr><td><code>--keep</code></td><td>Don't stop the app at the end (type <code>/qa-exit</code> when done)</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ================= WHERE ================= -->
-<section id="where">
-  <h2>Local, staging, production</h2>
-  <div class="grid">
-    <div class="card"><div class="ico">💻</div><h3>Local</h3><p>Claude runs the website on your computer. Best for code checks and tests. Websites only.</p></div>
-    <div class="card"><div class="ico">🧪</div><h3>Staging</h3><p>The test copy developers share. Not used by real customers, so everything can be tried: forms, log in, checkout.</p></div>
-    <div class="card"><div class="ico">🚦</div><h3>Production <span class="pill">look-only by default</span></h3><p>The live site/app real customers use. By default Claude only looks: pages, links, layout, errors. With a test account you can choose full testing. It never buys or pays.</p></div>
+<section id="more">
+  <div class="sec-title"><h2>Where to next</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="next">
+    <a href="phones.html"><b>Phones</b><span>Android, iPhone simulators and guided testing on your own phone.</span></a>
+    <a href="daily-use.html"><b>Daily use</b><span>Reports, severity and every command.</span></a>
+    <a href="help.html"><b>Help</b><span>When something goes wrong, FAQ and words explained.</span></a>
+    <a href="maintainers.html"><b>For maintainers</b><span>How qa-tool is built, for the people who keep it running.</span></a>
   </div>
-  <div class="note no">On production, actions that could change real data are <b>blocked</b> by default: both in the chat and inside the test browser itself. If something needs checking there, Claude suggests doing it on staging.</div>
-  <h3>Full testing on production (with a test account)</h3>
-  <p>Like Apple's App Review, Claude can test the live app for real if you give it a <b>dedicated test account</b>. When you pick production, Claude asks <b>“Look only, or full testing with a test account?”</b> If you choose full testing:</p>
-  <ol class="steps">
-    <li><b>Give the account</b>Claude asks for the email (or username), then the password, one at a time, and replies only “Saved.” It also asks about any extra sign-in step, like a code or 2-step login.</li>
-    <li><b>Paid features</b>Claude asks whether the app has a subscription. If it does, give an account that is <b>already subscribed</b>, so paid parts can be tested without buying anything.</li>
-    <li><b>Confirm</b>Claude logs in, fills forms, posts, changes settings and deletes what the test account made.</li>
-  </ol>
-  <div class="note no"><b>Never, even in full testing:</b> buying, paying, subscribing, upgrading, starting a trial or typing card details. These stay blocked. Full testing ends after 8 hours, when you type <code>/qa-exit</code>, or when you close the session.</div>
-  <div class="note warn">Full testing changes real data on the live system. Use a test account made for testing, never a real customer's account.</div>
-  <p>For phone apps, <b>staging</b> means a test build from the developers, and <b>production</b> means the real app from the store. Before any phone test on production, Claude asks you to confirm (look only, or full testing with a test account).</p>
 </section>
-
-<!-- ================= ANDROID ================= -->
-<section id="android">
-  <h2>Android apps</h2>
-  <ol class="steps">
-    <li><b>Choose a phone</b>Your own phone (cable or Wi‑Fi) or a virtual phone. Claude can start a virtual phone for you (1–3 minutes). One you already had open is reused and never closed.</li>
-    <li><b>Get the app onto it</b><b>Staging:</b> ask the developers for an <b>APK</b> file and put it in <code>workspace/&lt;project&gt;/builds/</code>. Claude installs it. <b>Production:</b> install the real app from the Play Store on the phone.</li>
-    <li><b>Claude taps through it</b>It checks the main journeys, takes screenshots of problems and saves the steps as re-runnable tests (“flows”).</li>
-  </ol>
-  <div class="note warn">An <b>AAB</b> file is only for uploading to the Play Store and can't be installed. Ask for an <b>APK</b> (Android Studio: Build → Build APK(s)).</div>
-  <div class="note safe">Claude only uses the phone you picked. It never uninstalls apps, clears data or changes settings on your phone. On the live app it only navigates (and logs in with a test account if you gave one).</div>
-</section>
-
-<!-- ================= IPHONE ================= -->
-<section id="iphone">
-  <h2>iPhone apps <span class="pill mac">Mac</span></h2>
-  <p class="lead">Fully automatic testing runs on an <b>iPhone simulator</b>, a virtual iPhone on your Mac. On some Macs it runs without a window. That's normal: screenshots still show everything.</p>
-  <ol class="steps">
-    <li><b>Choose a simulator</b>Claude lists the ones on your Mac and starts one (under a minute). Simulators you already had open are never closed.</li>
-    <li><b>Get a simulator build</b>Ask the developers for an iPhone <b>simulator build</b>, a zipped <code>.app</code>. Put it in <code>workspace/&lt;project&gt;/builds/</code>.</li>
-    <li><b>Claude taps through it</b>Same as Android: journeys, screenshots, re-runnable flows.</li>
-  </ol>
-  <div class="note warn">An <b>.ipa</b> file is for real iPhones and won't run on a simulator. Tell the developers: “In Xcode pick an iPhone simulator, build, then Product → Show Build Folder in Finder, and zip the .app from Debug-iphonesimulator.”</div>
-  <p><b>Production on a simulator:</b> the App Store app can't run there, so production means a simulator build of the live app. On your own iPhone, use <a href="#guided">guided testing</a> with the real App Store app.</p>
-  <p>If an app exists for both Android and iPhone, Claude tests them one after the other and you get one report for each.</p>
-</section>
-
-<!-- ================= GUIDED ================= -->
-<section id="guided">
-  <h2>Guided testing</h2>
-  <p class="lead">For your own iPhone (or any phone): <b>you tap, Claude guides you and writes everything up.</b> Works on Mac and Windows.</p>
-  <div class="grid">
-    <div class="card"><div class="ico">📝</div><h3>1. A plan</h3><p>Claude builds a short checklist from the code, or from two questions: what's the app for, and what are the 3 most important things people do?</p></div>
-    <div class="card"><div class="ico">👆</div><h3>2. One step at a time</h3><p>“Step 3 of 12: tap <b>Log in</b> without an email. What happens?” You answer <i>As expected</i>, <i>Something's wrong</i> or <i>I couldn't do this step</i>.</p></div>
-    <div class="card"><div class="ico">📸</div><h3>3. Screenshots</h3><p>When something's wrong, describe it in a sentence and drop a screenshot into the folder Claude opens for you.</p></div>
-    <div class="card"><div class="ico">📊</div><h3>4. The report</h3><p>Your findings land in the same report as automatic ones, with your steps and screenshots.</p></div>
-  </div>
-  <h3>Getting a screenshot from your phone</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>From → to</th><th>How</th></tr></thead>
-    <tbody>
-      <tr><td>iPhone → Mac</td><td>Side button + volume up, then share it with <b>AirDrop</b> to your Mac and drag it into the folder.</td></tr>
-      <tr><td>iPhone → Windows</td><td>Send it to yourself (Mail, OneDrive, WhatsApp), save it, drag it in. Or plug in the cable and copy it from <i>Apple iPhone → Internal Storage → DCIM</i>.</td></tr>
-      <tr><td>Android → any</td><td>Copy it over the cable (<i>Pictures → Screenshots</i>, phone set to “File transfer”) or send it to yourself.</td></tr>
-    </tbody>
-  </table></div>
-  <div class="note tip">iPhone photos in Apple's HEIC format are converted automatically on a Mac. Can't get a screenshot? Just describe what you see. And you can take a break at any time: Claude picks up where you left off.</div>
-  <div class="note safe">On production the checklist never includes buying or paying. In look-only mode it also leaves out posting, deleting and changing settings. Claude asks you to confirm before starting. Findings only contain what you actually saw: Claude never guesses.</div>
-</section>
-
-<!-- ================= REPORT ================= -->
-<section id="report">
-  <h2>The report</h2>
-  <p class="lead">Every run creates a <b>report.html</b> that opens in any browser, even offline, and can be emailed as one file.</p>
-  <div class="mock" aria-label="Example report">
-    <div class="bar"><i></i><i></i><i></i></div>
-    <div class="body">
-      <b>QA report — shop · Staging</b>
-      <div style="color:var(--muted);font-size:.85rem;margin:2px 0 12px">Tested: https://staging.shop.example · Automated tests: 9 passed, 1 failed · Phone flows: 4 passed, 0 failed</div>
-      <div class="sev"><div class="c1"><b>0</b><span>Critical</span></div><div class="c2"><b>1</b><span>High</span></div><div class="c3"><b>4</b><span>Medium</span></div><div class="c4"><b>2</b><span>Low</span></div></div>
-      <div class="issue">
-        <span class="tag h">high</span><span class="tag">functional</span><span class="tag">web</span><span class="tag">F002 · web-tester</span>
-        <div style="font-weight:700;margin:8px 0 4px">Checkout button does nothing when the cart has a discount code</div>
-        <div style="font-size:.88rem;color:var(--muted)">1. Add any item · 2. Apply code SAVE10 · 3. Press Checkout → <b>Expected</b> the payment page · <b>Actual</b> nothing happens, error in the console</div>
-      </div>
+<div class="pagenav"><span></span><a class="btn coral" href="get-started.html">Get started <span class="arr">→</span></a></div>
+  </main>
+  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <footer class="foot">
+    <div class="fcols">
+      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
+      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
+      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
+  <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
+  <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
+</svg></span></div></div>
     </div>
+    <div class="fbar">qa-tool · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+  </footer>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">
+  <div class="box">
+    <div class="row"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg><input id="q" type="search" placeholder="Search the guide…" autocomplete="off" aria-label="Search the guide"><button class="close" type="button">Esc</button></div>
+    <ul id="results"></ul>
   </div>
-  <div class="grid">
-    <div class="card"><h3>📊 Summary</h3><p>How many issues at each severity, at a glance.</p></div>
-    <div class="card"><h3>🔎 Filters</h3><p>By severity, category and platform, plus search.</p></div>
-    <div class="card"><h3>🖼️ Evidence</h3><p>Steps to reproduce, expected vs actual, and a screenshot for each issue.</p></div>
-    <div class="card"><h3>🎫 Copy as ticket</h3><p>One click, then paste straight into Jira, Linear and similar tools.</p></div>
-    <div class="card"><h3>📥 Download CSV</h3><p>For Excel or Google Sheets.</p></div>
-    <div class="card"><h3>🗂️ Dashboard</h3><p><code>dashboard.html</code> lists every project and its latest reports.</p></div>
-  </div>
-  <h3>How bad is it? (severity)</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Severity</th><th>Means</th></tr></thead>
-    <tbody>
-      <tr><td><b style="color:#d1435b">Critical</b></td><td>Data loss, a security hole, or payments/checkout or log in broken for everyone.</td></tr>
-      <tr><td><b style="color:#e8590c">High</b></td><td>A main journey is broken or wrong for many users.</td></tr>
-      <tr><td><b style="color:#b7791f">Medium</b></td><td>Works but wrong in some cases, confusing, or a missing check.</td></tr>
-      <tr><td><b style="color:#2b6cb0">Low</b></td><td>Cosmetic: typos, small layout issues, polish.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Want to change something? Ask Claude, for example “mark F003 as low” or “remove F007, it's not a bug”, then type <code>/qa-report</code> to rebuild the report.</p>
-</section>
-
-<!-- ================= COMMANDS ================= -->
-<section id="commands">
-  <h2>Commands</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Type</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td><code>/qa</code></td><td>Start a test. Asks a few questions, then does everything and stops it again.</td></tr>
-      <tr><td><code>/qa-setup</code></td><td>Checks this computer has what's needed and fixes what it can.</td></tr>
-      <tr><td><code>/qa-devices</code></td><td>Tell Claude which phones you have, and connect them.</td></tr>
-      <tr><td><code>/qa-status</code></td><td>What's running right now.</td></tr>
-      <tr><td><code>/qa-exit</code></td><td>Stop everything qa-tool started. Phones and simulators you opened yourself are left alone.</td></tr>
-      <tr><td><code>/qa-exit shop</code></td><td>Stop just one project.</td></tr>
-      <tr><td><code>/qa-report</code></td><td>Rebuild a report after changes, or reopen an old one.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Claude stops everything automatically at the end of each <code>/qa</code> unless you said “keep it running”. Closing Claude stops everything too. If something was left over (for example after a crash), Claude tells you the next time you open it.</p>
-</section>
-
-<!-- ================= SAFETY ================= -->
-<section id="safety">
-  <h2>Safety rules</h2>
-  <p class="lead">These are enforced by the tool itself, so a slip in the chat can't break them.</p>
-  <div class="grid">
-    <div class="card"><div class="ico">🔒</div><h3>Projects stay untouched</h3><p>Claude can read the code but can't edit, delete, commit or push anything in the projects you test.</p></div>
-    <div class="card"><div class="ico">👀</div><h3>Production is look-only by default</h3><p>Submitting forms, logging in, deleting, signing up and uploading are blocked on live sites, in the chat and inside the test browser, unless you turn on full testing with a test account. <b>Buying and paying are always blocked.</b></p></div>
-    <div class="card"><div class="ico">🤫</div><h3>Secrets stay secret</h3><p>Saved only on your computer, never shown in the chat, never uploaded.</p></div>
-    <div class="card"><div class="ico">📱</div><h3>Only your chosen phone</h3><p>Other phones and simulators are never used, closed, reset or changed. Phone tests on live apps only navigate, after you said OK.</p></div>
-    <div class="card"><div class="ico">🧹</div><h3>Nothing left running</h3><p>Everything started is registered and stopped at the end, or when you close Claude.</p></div>
-    <div class="card"><div class="ico">🧾</div><h3>Evidence for every issue</h3><p>Each finding needs a file and line, or a page with steps that reproduce it. No guessing.</p></div>
-  </div>
-</section>
-
-<!-- ================= TROUBLE ================= -->
-<section id="trouble">
-  <h2>When something goes wrong</h2>
-  <p class="lead">Every error ends with a 👉 telling you what to do next. The common ones:</p>
-  <div class="tbl"><table>
-    <thead><tr><th>You see</th><th>Do this</th></tr></thead>
-    <tbody>
-      <tr><td>I could not download the project</td><td>Check the address. Private GitHub project: let Claude open the GitHub sign-in. Still no access: ask a developer for Read access, or test the website by its address.</td></tr>
-      <tr><td>The app needs a database…</td><td>Test <b>staging</b> instead, or ask a developer how to run it locally.</td></tr>
-      <tr><td>A setting is missing</td><td>Ask Claude to “check the project's settings” and get the value from a developer.</td></tr>
-      <tr><td>Port … is busy</td><td>Type <code>/qa-exit</code>, then try again.</td></tr>
-      <tr><td>I could not see your phone</td><td>Use a cable that carries data, check USB debugging is on, tap Allow on the phone. On Windows some phones need their USB driver (search “&lt;brand&gt; USB driver”).</td></tr>
-      <tr><td>Pairing did not work (Wi‑Fi)</td><td>Same Wi‑Fi (not a guest network). Open the pairing pop-up again (the code changes) and try once more.</td></tr>
-      <tr><td>Tap “Allow” on the “Allow USB debugging?” pop-up</td><td>Unlock the phone, tick “Always allow”, tap Allow.</td></tr>
-      <tr><td>…is a Play Store upload file (AAB)</td><td>Ask the developers for an <b>APK</b>.</td></tr>
-      <tr><td>…is a build for real iPhones (.ipa)</td><td>Ask for an iPhone <b>simulator</b> build (zipped .app), or use guided testing on your iPhone.</td></tr>
-      <tr><td>The virtual phone did not start</td><td>Open Android Studio → Device Manager and start it there once to see what's wrong.</td></tr>
-      <tr><td>The device is too busy to answer</td><td>A new virtual phone keeps setting itself up for a few minutes. Wait 2–3 minutes and try again.</td></tr>
-      <tr><td>Anything else</td><td>Copy the message to a developer, or try staging instead.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ================= FAQ ================= -->
-<section id="faq">
-  <h2>FAQ</h2>
-  <details><summary>Do I need to know how to code?</summary><div>No. You click on answers and read the report. Claude explains any technical word the first time it uses it.</div></details>
-  <details><summary>Can it break the website or app I'm testing?</summary><div>No. The project's code is read-only, and production is look-only by default, enforced by the tool itself. If you choose full testing on production, Claude uses only your test account and can never buy or pay. On staging, Claude does use forms and test accounts, because that's what staging is for.</div></details>
-  <details><summary>Can it test my real iPhone automatically?</summary><div>No: Apple doesn't allow that without developer setup. Use guided testing on your iPhone (any computer), or the automatic simulator on a Mac.</div></details>
-  <details><summary>I'm on Windows. Can I test iPhone apps?</summary><div>Yes, with guided testing on your own iPhone. Automatic iPhone testing on a simulator needs a Mac.</div></details>
-  <details><summary>Where are my reports?</summary><div>In <code>workspace/&lt;project&gt;/results/&lt;date&gt;_&lt;place&gt;/report.html</code>. Claude gives you the exact path and can open it. <code>dashboard.html</code> in the qa-tool folder lists all of them.</div></details>
-  <details><summary>Can I test several projects at once?</summary><div>Yes. Code checks run side by side. Website clicking takes turns, because there's one test browser.</div></details>
-  <details><summary>How do I get the newest version of a project?</summary><div>Just run <code>/qa</code> again and say you want the latest code. Claude updates its copy without touching anything else.</div></details>
-  <details><summary>Something is still running. How do I stop it?</summary><div>Type <code>/qa-exit</code>. Closing the Claude app stops everything too.</div></details>
-</section>
-
-<!-- ================= GLOSSARY ================= -->
-<section id="glossary">
-  <h2>Words explained</h2>
-  <div class="tbl"><table>
-    <tbody>
-      <tr><td><b>Staging</b></td><td>A copy of the site or app for testing, not used by real customers.</td></tr>
-      <tr><td><b>Production (prod)</b></td><td>The live site or app real customers use.</td></tr>
-      <tr><td><b>Local</b></td><td>Running the website on your own computer.</td></tr>
-      <tr><td><b>Smoke test</b></td><td>A quick check that the main things load and work.</td></tr>
-      <tr><td><b>Journey / flow</b></td><td>A task a user does from start to end, e.g. sign up, or buy something.</td></tr>
-      <tr><td><b>APK / AAB</b></td><td>Android app files. APK installs on a phone. AAB is only for uploading to the Play Store.</td></tr>
-      <tr><td><b>Simulator build / .ipa</b></td><td>iPhone app files. A simulator build runs on a virtual iPhone. An .ipa is for real iPhones.</td></tr>
-      <tr><td><b>Virtual phone / simulator</b></td><td>A phone that runs as a program on your computer.</td></tr>
-      <tr><td><b>USB / Wireless debugging</b></td><td>A phone setting that lets the computer control it for testing.</td></tr>
-      <tr><td><b>Finding</b></td><td>One issue in the report, with evidence.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ================= MAINTAINERS ================= -->
-<section id="maintainers">
-  <h2>For maintainers</h2>
-  <p class="lead">How qa-tool is built, for the people who keep it running.</p>
-  <h3>Building blocks</h3>
-  <div class="tbl"><table>
-    <tbody>
-      <tr><td><b>Rules &amp; tone</b></td><td><code>CLAUDE.md</code>: what Claude must and must never do.</td></tr>
-      <tr><td><b>Commands</b></td><td><code>.claude/skills/*/SKILL.md</code>: qa, qa-setup, qa-devices, qa-status, qa-exit, qa-report. Guided testing: <code>.claude/skills/qa/guided-testing.md</code>.</td></tr>
-      <tr><td><b>Checkers</b></td><td><code>.claude/agents/</code>: code-auditor, coverage-analyst, web-tester, mobile-tester.</td></tr>
-      <tr><td><b>Hooks</b></td><td><code>prod-guard.js</code> (production + phone safety), <code>app-guard.js</code> (projects read-only, secrets hidden), <code>session-start.js</code> / <code>session-end.js</code> (leftovers, stop all).</td></tr>
-      <tr><td><b>Network guard</b></td><td><code>scripts/lib/net-guard.js</code> blocks POST/PUT/PATCH/DELETE to production inside the test browser and generated tests. It fails closed.</td></tr>
-      <tr><td><b>Phone safety</b></td><td><code>scripts/lib/flow-guard.js</code> checks Maestro flows on production; risky button words live in <code>scripts/lib/risky.js</code>.</td></tr>
-      <tr><td><b>Tools</b></td><td>Playwright MCP (browser) and Maestro MCP (phones), configured in <code>.mcp.json</code>.</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Helper scripts</h3>
-  <p>Plain Node, one dependency (<code>yaml</code>), identical on Windows and macOS.</p>
-  <div class="tbl"><table>
-    <thead><tr><th>Script</th><th>Does</th></tr></thead>
-    <tbody>
-      <tr><td><code>platform.js</code></td><td>What this computer can test</td></tr>
-      <tr><td><code>setup-check.js</code></td><td>The <code>/qa-setup</code> checklist (<code>--fix</code>)</td></tr>
-      <tr><td><code>devices.js</code></td><td>The QA's phones, cable wait, Wi‑Fi pairing</td></tr>
-      <tr><td><code>project.js</code></td><td>Projects: list, show, add, add-site (website address only), add-app, set, confirm, update</td></tr>
-      <tr><td><code>github.js</code></td><td>GitHub sign-in for private projects: status, login (browser + one-time code), wait, cancel, check. Used only for qa-tool's own downloads; the QA's Git settings are not changed.</td></tr>
-      <tr><td><code>env.js</code></td><td>Secrets: check, set, defaults, keys (never prints values)</td></tr>
-      <tr><td><code>install.js</code> · <code>start.js</code> · <code>stop.js</code> · <code>status.js</code></td><td>Install, start (registered before returning), stop whole process trees, list what's running</td></tr>
-      <tr><td><code>run.js</code></td><td>Results folders, set-url, set-device, confirm-prod (<code>--full</code> for full testing)</td></tr>
-      <tr><td><code>run-tests.js</code> · <code>run-flows.js</code></td><td>Run generated website tests / phone flows</td></tr>
-      <tr><td><code>android.js</code> · <code>ios.js</code></td><td>Phones, virtual phones, simulators, builds, install, launch, screenshot</td></tr>
-      <tr><td><code>manual.js</code></td><td>Guided testing screenshot inbox</td></tr>
-      <tr><td><code>report.js</code> · <code>open.js</code></td><td>findings.json → CSV, report.html, dashboard; open files</td></tr>
-    </tbody>
-  </table></div>
-  <h3>Folders</h3>
-<div class="tree">qa-tool/
-├─ CLAUDE.md, README.md, projects.yaml   <span class="k">rules, guide, every project</span>
-├─ .mcp.json                             <span class="k">browser + phone tools</span>
-├─ .claude/  skills/  agents/  hooks/
-├─ scripts/                              <span class="k">Node helpers (+ lib/)</span>
-├─ .qa/                                  <span class="k">running.json, devices.json, logs (ignored)</span>
-├─ docs/index.html                       <span class="k">this page</span>
-└─ workspace/&lt;project&gt;/                  <span class="k">ignored by Git</span>
-   ├─ app/                               <span class="k">the project's code, READ-ONLY</span>
-   ├─ .env.qa                            <span class="k">its secrets</span>
-   ├─ builds/                            <span class="k">APK / simulator builds</span>
-   └─ results/&lt;date&gt;_&lt;env&gt;/
-      ├─ run.json  findings.json  findings.csv  report.html
-      ├─ parts/  notes/  screenshots/  tests/  inbox/</div>
-  <h3>A finding</h3>
-<div class="cmd">{
-  "project": "shop", "environment": "staging", "platform": "web",
-  "severity": "high", "category": "functional",
-  "file_or_url": "https://staging.shop.example/cart", "line": null,
-  "issue": "Checkout button does nothing with a discount code",
-  "steps": ["Add an item", "Apply SAVE10", "Press Checkout"],
-  "expected": "The payment page opens", "actual": "Nothing happens",
-  "suggested_fix": "…", "screenshot": "screenshots/checkout.png",
-  "found_by": "web-tester"
-}</div>
-  <h3>Publishing this page</h3>
-  <p>On GitHub: <b>Settings → Pages → Build and deployment → Deploy from a branch</b>, choose the main branch and the <code>/docs</code> folder, then Save. The page is a single file with no outside dependencies.</p>
-</section>
-
-<footer>qa-tool · made for QA testers who'd rather test than type commands.</footer>
-</main>
-
-<script>
-(function () {
-  // Copy buttons on command blocks
-  document.querySelectorAll('.cmd').forEach(function (el) {
-    var b = document.createElement('button');
-    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
-    b.addEventListener('click', function () {
-      var clone = el.cloneNode(true);
-      clone.querySelectorAll('.copy,.c').forEach(function (n) { n.remove(); });
-      var text = clone.textContent.trim();
-      var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, done);
-      else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); done(); }
-    });
-    el.appendChild(b);
-  });
-
-  // Tabs (keyboard friendly)
-  document.querySelectorAll('.tabs').forEach(function (box) {
-    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]'));
-    function select(tab) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      });
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { select(t); });
-      t.addEventListener('keydown', function (e) {
-        var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (n) { var next = tabs[(i + n + tabs.length) % tabs.length]; select(next); next.focus(); }
-      });
-    });
-    // Show the visitor's own computer first
-    if (box.hasAttribute('data-os-tabs') && /Win/i.test(navigator.platform || navigator.userAgent)) select(tabs[1]);
-  });
-
-  // Mobile menu
-  var side = document.getElementById('side'), btn = document.getElementById('menuBtn');
-  btn.addEventListener('click', function () { var o = side.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
-  side.addEventListener('click', function (e) { if (e.target.tagName === 'A') { side.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
-
-  // Highlight the current section in the contents
-  var links = {};
-  document.querySelectorAll('#toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting && links[en.target.id]) {
-          Object.keys(links).forEach(function (k) { links[k].classList.remove('active'); });
-          links[en.target.id].classList.add('active');
-        }
-      });
-    }, { rootMargin: '-30% 0px -60% 0px' });
-    document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
-  }
-
-  // Search: hide sections without the words, and highlight matches
-  var q = document.getElementById('q');
-  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
-  function clearMarks() {
-    document.querySelectorAll('main mark').forEach(function (m) { m.replaceWith(document.createTextNode(m.textContent)); });
-    sections.forEach(function (s) { s.normalize(); });
-  }
-  function markIn(node, word) {
-    var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
-    var hits = [], t;
-    while ((t = walker.nextNode())) if (t.parentNode.closest('button,script,style') === null && t.nodeValue.toLowerCase().indexOf(word) >= 0) hits.push(t);
-    hits.forEach(function (tn) {
-      var i = tn.nodeValue.toLowerCase().indexOf(word);
-      var after = tn.splitText(i); after.splitText(word.length);
-      var m = document.createElement('mark'); m.textContent = after.nodeValue; after.replaceWith(m);
-    });
-  }
-  q.addEventListener('input', function () {
-    clearMarks();
-    var word = q.value.trim().toLowerCase();
-    sections.forEach(function (s) {
-      var show = !word || s.textContent.toLowerCase().indexOf(word) >= 0;
-      s.classList.toggle('hidden-by-search', !show);
-      if (links[s.id]) links[s.id].classList.toggle('hidden-by-search', !show);
-      if (show && word.length > 1) {
-        s.querySelectorAll('details').forEach(function (d) { if (d.textContent.toLowerCase().indexOf(word) >= 0) d.open = true; });
-        markIn(s, word);
-      }
-    });
-    document.querySelector('.hero').classList.toggle('hidden-by-search', !!word);
-  });
-})();
-</script>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>
