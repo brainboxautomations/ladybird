@@ -497,3 +497,14 @@ footer.foot { background: var(--ink); color: #cfc7b8; border-top: 3px solid var(
   .hero .art{width:380px;height:360px;min-height:0;margin:0 auto 8px;zoom:.76}
   .hero.small .art{width:300px;height:230px;zoom:.9}
 }
+
+/* Ladybird logo: the bug sits on the oval's top edge */
+.masthead { padding-top: 40px; }
+.logo .spark.bugmark { width: 58px; height: 58px; right: -30px; top: -34px; transform: rotate(18deg); }
+.logo:hover .spark.bugmark { animation: bugwig .45s ease-in-out 2; }
+@keyframes bugwig { 0%, 100% { transform: rotate(18deg); } 30% { transform: rotate(6deg) translateY(-2px); } 70% { transform: rotate(30deg) translateY(-2px); } }
+@media (max-width: 720px) {
+  .masthead { padding-top: 46px; }
+  .logo .spark.bugmark { width: 46px; height: 46px; right: -22px; top: -28px; }
+}
+@media (prefers-reduced-motion: reduce) { .logo:hover .spark.bugmark { animation: none; } }
