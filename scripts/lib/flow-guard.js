@@ -6,11 +6,15 @@
 // in with a TEST account. Anything that could create, change, buy, delete,
 // send or post is refused. Unknown commands are refused too (allow-list).
 //
+// FULL ACCESS mode ({ full: true }, the QA opted in with a test account):
+// tapping, typing, posting and deleting are fine, but nothing that buys or
+// pays (see PURCHASE in risky.js), no card numbers, and still no custom code.
+//
 // Used by scripts/run-flows.js and by the prod-guard hook for Maestro MCP.
 
 const fs = require('fs');
 const path = require('path');
-const { RISKY_MOBILE } = require('./risky');
+const { RISKY_MOBILE, PURCHASE } = require('./risky');
 
 // Commands that only look or move around.
 const SAFE = new Set([
@@ -36,6 +40,10 @@ const BLOCKED = {
   assertNoDefectsWithAI: 'sends screenshots to an online AI service',
   extractTextWithAI: 'sends screenshots to an online AI service',
 };
+// Allowed in full-access mode only.
+const FULL_ONLY = new Set(['inputRandomText', 'inputRandomEmail', 'inputRandomNumber', 'inputRandomPersonName', 'pasteText', 'addMedia', 'pressKey', 'inputText']);
+// Something that looks like a card number (13–19 digits, maybe spaced).
+const CARD_NUMBER = /(?:\d[ -]?){13,19}/;
 // Only test-account settings may be typed, e.g. ${QA_TEST_EMAIL}.
 const TEST_ACCOUNT_TEXT = /^\s*(\$\{\s*QA_[A-Z0-9_]+\s*\}\s*)+$/;
 
@@ -93,12 +101,15 @@ function lintCommands(commands, ctx, where) {
       continue;
     }
 
-    if (BLOCKED[name]) {
+    if (ctx.full && FULL_ONLY.has(name)) {
+      const t = typeof arg === 'object' && arg ? arg.text : arg;
+      if (name === 'inputText' && CARD_NUMBER.test(String(t || ''))) ctx.problems.push(`${at}: typing what looks like a card number (nothing is paid on production)`);
+    } else if (BLOCKED[name]) {
       ctx.problems.push(`${at}: "${name}" ${BLOCKED[name]}`);
     } else if (TAPS.has(name)) {
       if (!hasTarget(arg)) ctx.problems.push(`${at}: "${name}" taps a screen position, so I can't tell what it presses`);
-      const risky = selectorStrings(arg).find((s) => RISKY_MOBILE.test(s));
-      if (risky) ctx.problems.push(`${at}: tapping "${risky}" could change real data`);
+      const risky = selectorStrings(arg).find((s) => PURCHASE.test(s) || (!ctx.full && RISKY_MOBILE.test(s)));
+      if (risky) ctx.problems.push(ctx.full ? `${at}: tapping "${risky}" could buy or pay (use an account that is already subscribed)` : `${at}: tapping "${risky}" could change real data`);
     } else if (name === 'inputText') {
       const t = typeof arg === 'object' && arg ? arg.text : arg;
       if (!TEST_ACCOUNT_TEXT.test(String(t || ''))) {
@@ -150,14 +161,14 @@ function lintFile(file, ctx) {
   }
 }
 
-function newCtx(root, baseDir) {
-  return { root: path.resolve(root), baseDir: path.resolve(baseDir || root), problems: [], seen: new Set() };
+function newCtx(root, baseDir, full) {
+  return { root: path.resolve(root), baseDir: path.resolve(baseDir || root), problems: [], seen: new Set(), full: !!full };
 }
 
 // Public API ---------------------------------------------------------------
 
-function lintText(text, { root, baseDir }) {
-  const ctx = newCtx(root, baseDir);
+function lintText(text, { root, baseDir, full }) {
+  const ctx = newCtx(root, baseDir, full);
   try {
     const { config, commands } = parseFlow(text);
     lintConfig(config, ctx, 'flow');
@@ -168,8 +179,8 @@ function lintText(text, { root, baseDir }) {
   return ctx.problems;
 }
 
-function lintFiles(files, { root }) {
-  const ctx = newCtx(root);
+function lintFiles(files, { root, full }) {
+  const ctx = newCtx(root, undefined, full);
   for (const f of files) lintFile(path.resolve(root, f), ctx);
   return ctx.problems;
 }
@@ -182,8 +193,8 @@ function flowFilesIn(dir) {
     .map((f) => path.join(dir, f));
 }
 
-function lintDir(dir, { root } = {}) {
-  return lintFiles(flowFilesIn(dir), { root: root || dir });
+function lintDir(dir, { root, full } = {}) {
+  return lintFiles(flowFilesIn(dir), { root: root || dir, full });
 }
 
 module.exports = { lintText, lintFiles, lintDir, flowFilesIn, parseFlow, TEST_ACCOUNT_TEXT };

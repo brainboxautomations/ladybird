@@ -3,7 +3,7 @@
 // Result folders for audit runs.
 //
 //   node scripts/run.js new <name> --env local|staging|prod [--depth full|smoke|code] [--url http://…] [--platforms web,android|ios] [--mode manual]
-//   node scripts/run.js confirm-prod <run>   QA agreed: phone tests on production are navigation-only
+//   node scripts/run.js confirm-prod <run> [--full]   (--full: full testing with a test account, never paying)
 //   node scripts/run.js set-device <run> <device-id>
 //   node scripts/run.js latest <name>     path of the newest run
 //   node scripts/run.js list <name>       all runs, newest first
@@ -139,11 +139,25 @@ if (require.main === module) {
       }
       run.prod_confirmed = true;
       run.prod_confirmed_at = new Date().toISOString();
+      // --full: the QA agreed to FULL testing with a dedicated test account
+      // (log in, forms, posts, deletes), never buying or paying.
+      if (args.full) {
+        const g = require('./lib/prod-access').grant(run.project, run.folder);
+        run.prod_access = 'full';
+        run.prod_access_until = g.expires_at;
+      } else {
+        run.prod_access = 'look';
+      }
       c.writeJson(path.join(dir, 'run.json'), run);
       if (run.mode !== 'manual') {
-        require('./lib/mobile-session').update({ project: run.project, environment: 'prod', run: run.folder, app_id: run.app_id || '', prod_confirmed: true });
+        require('./lib/mobile-session').update({ project: run.project, environment: 'prod', run: run.folder, app_id: run.app_id || '', prod_confirmed: true, prod_access: run.prod_access });
       }
-      console.log('Confirmed: on the live app I will only navigate and use the test account.');
+      if (args.full) {
+        const until = new Date(run.prod_access_until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        console.log(`Confirmed: FULL testing on the live app of "${run.project}" with the test account, until ${until} (or until everything is stopped). Nothing will be bought or paid.`);
+      } else {
+        console.log('Confirmed: on the live app I will only navigate and use the test account.');
+      }
       break;
     }
     case 'set-device': {
@@ -170,7 +184,7 @@ if (require.main === module) {
       break;
     }
     default:
-      console.log('Use: new <name> --env local|staging|prod [--platforms web,android|ios] [--mode manual] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> | set-device <run> <id>');
+      console.log('Use: new <name> --env local|staging|prod [--platforms web,android|ios] [--mode manual] | latest <name> | list <name> | set-url <run> <url> | confirm-prod <run> [--full] | set-device <run> <id>');
   }
 }
 

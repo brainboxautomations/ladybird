@@ -43,7 +43,11 @@ async function status() {
 
 if (require.main === module) {
   status().then(({ alive, removed }) => {
-    if (args.json) return console.log(JSON.stringify({ running: alive, removed }, null, 2));
+    const full = require('./lib/prod-access').active();
+    if (args.json) return console.log(JSON.stringify({ running: alive, removed, prod_full_access: full }, null, 2));
+    for (const g of full) {
+      console.log(`⚠️  Full testing on the LIVE site/app of "${g.project}" is on until ${c.friendlyTime(g.expires_at)}. Type /qa-exit to end it.`);
+    }
     if (args.quiet) return;
     if (!alive.length) {
       console.log(`Nothing is running.${removed ? ` (Cleaned up ${removed} old entr${removed === 1 ? 'y' : 'ies'}.)` : ''}`);

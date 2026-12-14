@@ -34,7 +34,14 @@ tools and the helper scripts. Plain language in everything you write.
   `node scripts/run-flows.js`.
 
 ## Production (environment = prod)
-The QA has confirmed before you start. **Navigation only**: open screens, scroll,
+If `run.json` → `prod_access` is **`full`**: the QA agreed to full testing
+with a dedicated test account (`${QA_PROD_EMAIL}` / `${QA_PROD_PASSWORD}`).
+Log in and test for real: typing, forms, posting, deleting what the test
+account created. **Never buy, pay, subscribe, upgrade or start a trial**, and
+never type card numbers: those stay blocked. Paid features are tested with the
+already-subscribed account. Clean up test content where the app allows it.
+
+Otherwise (`look`, the default): the QA has confirmed before you start. **Navigation only**: open screens, scroll,
 go back, read, screenshot. Logging in with the test account is allowed.
 **Never** buy, pay, subscribe, delete, post, send, share, invite, follow, like,
 rate, report, change settings, or accept permission pop-ups that grant access.

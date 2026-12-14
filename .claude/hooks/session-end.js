@@ -12,5 +12,6 @@ spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'stop.js'), '--all', '--
 try {
   fs.rmSync(path.join(ROOT, '.qa', 'browser-state.json'), { force: true });
   fs.rmSync(path.join(ROOT, '.qa', 'mobile-session.json'), { force: true });
+  fs.rmSync(path.join(ROOT, '.qa', 'prod-access.json'), { force: true }); // full access on production ends with the session
 } catch {}
 process.exit(0);

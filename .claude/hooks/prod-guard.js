@@ -65,7 +65,16 @@ const BLOCK_MSG = (what, project) =>
   `Blocked: ${what} on the PRODUCTION site${project ? ` of "${project}"` : ''}. Production is look-only: no submitting forms, buying, paying, deleting, signing up or logging in. ` +
   'Use staging for anything that changes data, or check it manually with a test account.';
 
-const { RISKY_WEB: RISKY } = require(path.join(ROOT, 'scripts', 'lib', 'risky.js'));
+const { RISKY_WEB: RISKY, PURCHASE, PAYMENT_FIELD, isPaymentRequest } = require(path.join(ROOT, 'scripts', 'lib', 'risky.js'));
+// Full access on production (opt-in per project; see scripts/lib/prod-access.js).
+// If it can't be read, the strict look-only rules apply.
+function access() {
+  try {
+    return require(path.join(ROOT, 'scripts', 'lib', 'prod-access.js'));
+  } catch {
+    return { isFull: () => false };
+  }
+}
 
 // ---------- Bash: block changing requests to production ----------
 if (tool === 'Bash') {
@@ -83,6 +92,7 @@ if (tool === 'Bash') {
       /\s(-d|-F|-T|--data\S*|--form\S*|--json|--upload-file|--post-data|--post-file|--body-data|-Body|-InFile)(\s|=|$)/.test(s) ||
       // httpie style: http POST url  /  key=value data items
       (/^(http|https|xh)\b/i.test(s) && /\s(POST|PUT|PATCH|DELETE)\s/i.test(s));
+    if (changing && access().isFull(hit.project) && !urls.some((u) => isPaymentRequest(u))) continue;
     if (changing) deny(BLOCK_MSG('sending data with a command', hit.project));
   }
   // Generated tests must go through the guarded runner.
@@ -99,7 +109,7 @@ if (tool === 'Bash') {
   // Raw adb taps/typing would bypass the phone guard when testing the live app.
   if (/\badb(\.exe)?\b[^;&|]*\bshell\b[^;&|]*\b(input|am\s+(start|broadcast)|content\s+(insert|update|delete)|pm\s+clear)\b/.test(cmd) || /\badb(\.exe)?\b[^;&|]*\b(uninstall|emu\s+sms)\b/.test(cmd)) {
     const ms = mobileSession();
-    if (!ms || ms.environment === 'prod') {
+    if (!ms || (ms.environment === 'prod' && !access().isFull(ms.project))) {
       deny('Blocked: direct phone commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/android.js.');
     }
   }
@@ -114,7 +124,7 @@ if (tool === 'Bash') {
   // Raw simulator actions would bypass the phone guard when testing the live app.
   if (/\bsimctl\b[^;&|\n]*\b(openurl|privacy|push|addmedia|pbcopy|keychain|location)\b/.test(cmd)) {
     const ms = mobileSession();
-    if (!ms || ms.environment === 'prod') {
+    if (!ms || (ms.environment === 'prod' && !access().isFull(ms.project))) {
       deny('Blocked: direct simulator commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/ios.js.');
     }
   }
@@ -141,15 +151,16 @@ if (tool.startsWith('mcp__maestro__')) {
     const guard = require(path.join(ROOT, 'scripts', 'lib', 'flow-guard.js'));
     const runDir = ms.run ? path.join(ROOT, ms.run) : ROOT;
     const root = path.join(runDir, 'tests');
-    if (ti.yaml) problems = guard.lintText(ti.yaml, { root, baseDir: root });
-    else if (Array.isArray(ti.files)) problems = guard.lintFiles(ti.files.map((f) => path.resolve(ROOT, f)), { root });
-    else if (ti.dir) problems = guard.lintDir(path.resolve(ROOT, ti.dir), { root });
+    var full = access().isFull(ms.project);
+    if (ti.yaml) problems = guard.lintText(ti.yaml, { root, baseDir: root, full });
+    else if (Array.isArray(ti.files)) problems = guard.lintFiles(ti.files.map((f) => path.resolve(ROOT, f)), { root, full });
+    else if (ti.dir) problems = guard.lintDir(path.resolve(ROOT, ti.dir), { root, full });
     else problems = ['nothing to run'];
   } catch (e) {
     deny('I could not check this phone flow, so it was not run on the live app. Type /qa-setup to repair the helpers.');
   }
   if (problems.length) {
-    deny('Blocked on the LIVE app (navigation and test-account log in only):\n- ' + problems.slice(0, 8).join('\n- '));
+    deny((full ? 'Blocked on the LIVE app (full access, but nothing is bought or paid):\n- ' : 'Blocked on the LIVE app (navigation and test-account log in only):\n- ') + problems.slice(0, 8).join('\n- '));
   }
   allow();
 }
@@ -172,6 +183,20 @@ if (!hit) allow();
 
 // ----- The browser is on production -----
 const desc = `${ti.element || ''} ${ti.target || ''}`.trim();
+
+// Full access (the QA opted in for this project, with a test account):
+// everything is allowed except spending money or typing payment details.
+if (access().isFull(hit.project)) {
+  const NO_PAY = `Blocked: ${'%s'} on the PRODUCTION site of "${hit.project}". Even with full access, nothing is bought or paid on production. For paid features, use an account that is already subscribed.`;
+  const fields = Array.isArray(ti.fields) ? ti.fields.map((f) => `${f.name || ''} ${f.element || ''}`).join(' ') : '';
+  if (['browser_click', 'browser_check', 'browser_select_option', 'browser_drag', 'browser_hover'].includes(action) && PURCHASE.test(desc)) {
+    deny(NO_PAY.replace('%s', `clicking "${desc.slice(0, 60)}"`));
+  }
+  if (['browser_type', 'browser_press_sequentially', 'browser_fill_form'].includes(action) && PAYMENT_FIELD.test(`${desc} ${fields}`)) {
+    deny(NO_PAY.replace('%s', 'typing into a card or bank field'));
+  }
+  allow();
+}
 switch (action) {
   case 'browser_fill_form':
     deny(BLOCK_MSG('filling in a form', hit.project));
@@ -205,7 +230,7 @@ switch (action) {
   case 'browser_uncheck':
   case 'browser_select_option':
   case 'browser_drag':
-    if (RISKY.test(desc)) deny(BLOCK_MSG(`clicking "${desc.slice(0, 60)}"`, hit.project));
+    if (RISKY.test(desc) || PURCHASE.test(desc)) deny(BLOCK_MSG(`clicking "${desc.slice(0, 60)}"`, hit.project));
     allow();
   default:
     allow();

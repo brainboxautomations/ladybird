@@ -38,9 +38,11 @@ if (run.environment === 'prod') {
   if (!confirmed) {
     c.fail('Phone tests on the live (production) app need your OK first.', 'I will ask you to confirm, then run them.');
   }
-  const problems = guard.lintFiles(files, { root: testsDir });
+  const full = run.prod_access === 'full' && require('./lib/prod-access').isFull(run.project);
+  const problems = guard.lintFiles(files, { root: testsDir, full });
   if (problems.length) {
     console.log(problems.map((p) => `  - ${p}`).join('\n'));
+    if (full) c.fail('Some flows would buy or pay on the live app.', 'I will take those steps out. For paid features, use an account that is already subscribed.');
     c.fail('Some flows would do more than look around on the live app.', 'I will change those flows to navigation only (or test them on a staging build instead).');
   }
 }

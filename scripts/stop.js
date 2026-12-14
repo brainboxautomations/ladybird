@@ -102,6 +102,8 @@ async function stopTestBrowsers(procs) {
   if (chosen.length) c.removeRunning(chosen.map((e) => e.id));
 
   let browsers = 0;
+  // Full access on production ends when everything is stopped (or just this project).
+  require('./lib/prod-access').revoke(all ? undefined : target);
   if (all) {
     browsers = await stopTestBrowsers(proc.listProcesses());
     require('./lib/mobile-session').clear();

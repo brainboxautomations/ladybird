@@ -31,16 +31,23 @@ code here, and neither will you inside the projects you test.
    Installing dependencies and running the project's own build/test tools is
    fine: those create `node_modules/`, `coverage/` etc., not source changes.
    To get newer code use `node scripts/project.js update <name>`.
-2. **Production is look-only.** On prod URLs: open pages, read, take
-   screenshots, check links/console errors/layout. Never submit forms, log in,
-   sign up, buy, pay, delete, upload, or accept confirmation pop-ups. A hook
-   (`.claude/hooks/prod-guard.js`) and a browser network guard
+2. **Production is look-only by default.** On prod URLs: open pages, read,
+   take screenshots, check links/console errors/layout. Never submit forms,
+   log in, sign up, buy, pay, delete, upload, or accept confirmation pop-ups.
+   A hook (`.claude/hooks/prod-guard.js`) and a browser network guard
    (`scripts/lib/net-guard.js`) enforce this; if one blocks you, don't look
    for a way around it: tell the QA and suggest staging instead.
+   **Full testing on prod** is opt-in per run: only after the QA explicitly
+   agrees to the risks and gives a **dedicated test account** (like an App
+   Review demo login), then `node scripts/run.js confirm-prod <run> --full`.
+   It allows logging in, forms, posting, deleting for that project for 8 hours
+   (ends with /qa-exit or the session). **Never buying or paying**, even then:
+   for paid features ask for an account that is **already subscribed**.
+   Purchase buttons, card fields and payment requests stay blocked.
    **Phones on prod** (Android: the Play Store app; iPhone: a simulator build
    of the live app): navigation-only flows, log in only
    with the test account, and the QA confirms first
-   (`node scripts/run.js confirm-prod <run>`). Every flow is checked by
+   (`node scripts/run.js confirm-prod <run>`, or `--full` as above). Every flow is checked by
    `scripts/lib/flow-guard.js` (via the hook and `run-flows.js`).
 3. **Never print secrets.** Don't open or echo `.env.qa`. Use
    `node scripts/env.js check|set|keys`. When the QA gives you a value, save it

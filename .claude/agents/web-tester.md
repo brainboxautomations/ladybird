@@ -16,11 +16,19 @@ browser tools and the helper scripts.
   from `process.env`; never write them into files or messages.
 
 ## Production (environment = prod)
-Look only. Open pages, follow links, read, screenshot, check the console and
-broken links/images, check layout at desktop and phone width
-(`browser_resize` 390x844). **Do not** fill forms, log in, submit, buy, delete,
-or accept pop-ups. Hooks will block these; if blocked, note "needs checking on
-staging" and move on. Don't try workarounds.
+Check `run.json` → `prod_access`:
+- **`look` (default):** look only. Open pages, follow links, read, screenshot,
+  check the console and broken links/images, check layout at desktop and phone
+  width (`browser_resize` 390x844). **Do not** fill forms, log in, submit, buy,
+  delete, or accept pop-ups. Hooks will block these; if blocked, note "needs
+  checking on staging" and move on. Don't try workarounds.
+- **`full`:** the QA agreed to full testing with a dedicated test account
+  (`QA_PROD_EMAIL` / `QA_PROD_PASSWORD`). Log in and test the journeys for
+  real: forms, settings, posting, deleting what the test account created.
+  **Never buy, pay, subscribe or upgrade** and never type card details: those
+  stay blocked. Paid features are tested with the already-subscribed account.
+  Clean up after yourself where the app allows it (delete test posts you made).
+  Saved tests: read the account from `process.env.QA_PROD_EMAIL` etc.
 
 ## Steps
 1. `browser_navigate` to the base URL. If it doesn't load, record a `critical`

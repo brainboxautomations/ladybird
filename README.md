@@ -88,8 +88,11 @@ phone, new computer), type **`/qa-devices`**.
 2. **Where?**
    - *On this computer (local)*: Claude runs the project itself.
    - *Staging*: the test version of the site that developers share.
-   - *Production (look-only)*: the live site real customers use. Claude
-     **only looks** here and never submits, buys, deletes or signs up.
+   - *Production*: the live site/app real customers use. By default Claude
+     **only looks**. If you give it a **dedicated test account** (like the
+     demo login Apple asks for in App Review), you can choose **full testing**:
+     Claude logs in and really uses it. It **never buys or pays**: for paid
+     features, give an account that is already subscribed.
 3. **What?** Click through the website, tap through the Android or iPhone
    app, read the code for bugs, and/or run the project's own automated tests.
 4. **How deep?** Full audit (20–40 min), quick smoke test (about 5 min), or
@@ -193,10 +196,13 @@ next time you open it.
 
 - **The projects you test are never changed.** Claude can read their code
   but can't edit, delete, commit or push anything.
-- **Production is look-only.** Submitting forms, logging in, buying,
-  paying, deleting, signing up and uploading are blocked on production
-  addresses, both in the chat and inside the test browser itself. Use
-  staging for those checks.
+- **Production is look-only unless you choose full testing.** By default,
+  submitting forms, logging in, buying, paying, deleting, signing up and
+  uploading are blocked on production addresses, both in the chat and inside
+  the test browser itself. With **full testing** (you agree, and give a
+  dedicated test account) Claude may log in, fill forms, post and delete for
+  that project, for up to 8 hours (it ends with /qa-exit). **Buying, paying,
+  subscribing and typing card details stay blocked, always.**
 - **Phones:** Claude only uses the phone you picked, never uninstalls apps
   or clears data, and on the live app only looks around after you've said OK.
 - **Secrets stay secret.** They're stored in `workspace/<project>/.env.qa`
@@ -227,6 +233,7 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
 
 ## For developers maintaining qa-tool
 
+- Guide website: `docs/index.html` (one file, no outside dependencies). Publish it with GitHub Pages: **Settings → Pages → Deploy from a branch → main, `/docs`**. Keep it in step with this README when features change.
 - Rules and tone for Claude: `CLAUDE.md`.
 - Slash commands: `.claude/skills/*/SKILL.md`. Checkers (subagents): `.claude/agents/*.md`.
 - Hooks (`.claude/hooks/`):
@@ -234,6 +241,10 @@ Every error message ends with a 👉 telling you what to do next. Common ones:
     blocks Maestro Cloud, raw `maestro test`, risky `adb` commands and wiping/deleting/shutting down
     simulators (`simctl`), locks flows to the chosen
     device, and on production lets only flows that pass `scripts/lib/flow-guard.js` run (after the QA confirmed).
+  - Full testing on production: `run.js confirm-prod <run> --full` writes a grant to
+    `.qa/prod-access.json` (`scripts/lib/prod-access.js`, 8 hours, removed by `stop.js` and at session end).
+    With a grant, the guards allow everything except purchases (`PURCHASE`, `PAYMENT_FIELD`,
+    `isPaymentRequest` in `scripts/lib/risky.js`).
   - `app-guard.js` keeps `workspace/*/app` read-only and secrets hidden.
   - `session-start.js` warns about leftovers. `session-end.js` stops everything.
 - Network guard: `scripts/lib/net-guard.js` blocks POST/PUT/PATCH/DELETE to

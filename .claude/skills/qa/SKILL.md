@@ -116,6 +116,29 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
   web-tester is enough). For prod, remind once: "Production is look-only. I won't submit anything."
 - **Android app:** do section 4a. **iPhone app:** do section 4b.
 
+## 4p. Production: look only, or full testing?
+Whenever the environment is **prod** (website, phone, or guided), ask once:
+**"How should I test the live site/app?"**
+- "Look only" (recommended when unsure): pages/screens, layout, errors. No log in on websites.
+- "Full testing with a test account": like Apple's App Review login.
+If full: explain in 2 lines: "I'll log in and really use it: forms, posting,
+deleting. This changes real data on the live system, so use a dedicated test
+account, never a real customer's. I will never buy or pay anything." Then ask:
+1. **The account**: "Please give me the test account's email/username, then
+   the password" (one at a time) → `node scripts/env.js set <name> QA_PROD_EMAIL "…"`
+   and `QA_PROD_PASSWORD`. Reply only "Saved." Never repeat them. Ask for any
+   extra sign-in step like Apple's review notes ("Is there a code, a PIN or
+   2-step login? How do I get past it?"); save codes the same way
+   (`QA_PROD_OTP` etc.), and note the rest in `test_accounts_note`.
+2. **Paid features**: "Does the app have a subscription or paid features? If
+   so, is this account already subscribed?" → "Yes, it's subscribed" / "No paid
+   features" / "Not subscribed (I'll skip paid parts)". Note the answer in
+   `notes/` for the testers. Never offer to buy one.
+3. Confirm: "Full testing on the live <site/app> with this test account, no
+   purchases. OK?" → "Yes, go ahead" / "No, look only". On yes:
+   `node scripts/run.js confirm-prod <dir> --full` (for phones this replaces the
+   confirmation in 4a/4b). Tell them it ends after 8 hours or with /qa-exit.
+
 ## 4a. Android: phone and app
 1. **Which phone?** `node scripts/android.js devices --json` and
    `node scripts/android.js avds --json`. Ask with AskUserQuestion:
@@ -203,6 +226,8 @@ While they work, relay their short progress lines.
   can be opened; offer to open it with `node scripts/open.js <path>`).
 
 ## 7. Clean up
+- If full testing was on: say "Full testing on the live <site/app> is now off."
+  (`node scripts/stop.js <name>` ends it; with --keep it stays until /qa-exit or 8 hours.)
 - Unless the QA said keep it running (`--keep` or asked): `node scripts/stop.js <name>`
   (stops the app and any virtual phone / iPhone simulator qa-tool started for
   this project; ones the QA opened themselves are left alone), then say

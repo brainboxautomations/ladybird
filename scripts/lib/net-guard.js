@@ -8,6 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 const { getProdHosts, matchProd, isUnsafeMethod } = require('./prod-hosts');
+const access = require('./prod-access');
+const { isPaymentRequest } = require('./risky');
 
 const LOG = path.resolve(__dirname, '..', '..', '.qa', 'blocked-requests.log');
 
@@ -40,8 +42,11 @@ async function installNetworkGuard(context, onBlock) {
     if (isUnsafeMethod(req.method())) {
       const hosts = prodHosts();
       const hit = matchProd(req.url(), hosts) || matchProd(pageUrlOf(req), hosts);
+      // Full access (QA opted in for this project): everything except payments.
+      if (hit && access.isFull(hit.project) && !isPaymentRequest(req.url())) return route.fallback();
       if (hit) {
-        const msg = `BLOCKED ${req.method()} ${req.url()} (production site of "${hit.project}" is read-only)`;
+        const why = access.isFull(hit.project) ? 'payments are never made on production' : 'is read-only';
+        const msg = `BLOCKED ${req.method()} ${req.url()} (production site of "${hit.project}": ${why})`;
         record(msg);
         if (onBlock) onBlock(msg);
         return route.abort('blockedbyclient');

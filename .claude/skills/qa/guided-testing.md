@@ -6,10 +6,13 @@ it needs the QA's answers step by step.
 
 ## Set up
 - Run folder: `node scripts/run.js new <name> --env <staging|prod> --depth <full|smoke> --platforms <ios|android> --mode manual --json`.
-- **Prod** (the store app): before the first step say "On the live app we only
-  look around (and log in with the test account if you have one). We won't buy,
-  post, delete or change settings." Ask "OK?" → "Yes" / "Use a test build
-  instead". On yes: `node scripts/run.js confirm-prod <dir>`.
+- **Prod** (the store app): ask "Look only, or full testing with a test
+  account?" as in SKILL.md 4p. Look only: "we only look around (and log in with
+  the test account if you have one), no posting, deleting or changing settings"
+  → `node scripts/run.js confirm-prod <dir>`. Full: the QA logs in with the
+  test account and does everything for real → `confirm-prod <dir> --full`.
+  **Either way never include buying, paying, subscribing or upgrading steps**:
+  paid features only with an account that's already subscribed.
 - **Staging**: the QA needs the test build on their phone (iPhone: usually
   TestFlight; Android: the APK). If they don't have it: "Ask the developers to
   invite you to the TestFlight build" (iPhone) and offer "Test production
@@ -33,10 +36,11 @@ things people do in it?". Build steps for those journeys:
 - full: 15–30 steps (also empty fields, wrong formats, long text, going back,
   leaving the app and coming back, rotating the phone, slow/no internet on
   staging only)
-On prod never include risky steps (anything from `scripts/lib/risky.js`
-`RISKY_MOBILE`: buy, pay, delete, post, send, share, invite, follow, like,
-rate, report, change settings, allow permissions). Logging in with the test
-account is fine.
+On prod (look only) never include risky steps (anything from
+`scripts/lib/risky.js` `RISKY_MOBILE`: buy, pay, delete, post, send, share,
+invite, follow, like, rate, report, change settings, allow permissions).
+Logging in with the test account is fine. With full testing, everything is
+fine except `PURCHASE` steps (buy, pay, subscribe, upgrade, trials).
 
 Tell the QA the plan in one line ("12 short steps, about 15 minutes").
 
