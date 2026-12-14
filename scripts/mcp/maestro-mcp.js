@@ -2,7 +2,7 @@
 'use strict';
 // Starts the Maestro MCP server (phone automation for Claude) on any OS.
 // Claude Code launches this from .mcp.json. If Maestro isn't installed it
-// exits with a plain message; everything else in qa-tool keeps working.
+// exits with a plain message; everything else in Ladybird keeps working.
 
 const path = require('path');
 const { spawn } = require('child_process');

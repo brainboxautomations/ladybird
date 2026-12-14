@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Stop what qa-tool started (everything in .qa/running.json).
+// Stop what Ladybird started (everything in .qa/running.json).
 //
 //   node scripts/stop.js --all        stop everything (+ leftover test browsers)
 //   node scripts/stop.js <name>       stop just one project
@@ -28,7 +28,7 @@ const LABEL = {
 async function stopEntry(e, procs) {
   switch (e.type) {
     case 'android-emulator': {
-      // Only emulators qa-tool started are in the list, so this never
+      // Only emulators Ladybird started are in the list, so this never
       // touches a virtual phone the QA opened themselves.
       if (e.serial && proc.isAlive(e.pid)) require('./lib/android').adb(['-s', e.serial, 'emu', 'kill'], { timeout: 15000 });
       for (let i = 0; i < 20 && proc.isAlive(e.pid); i++) await c.sleep(500);
@@ -36,7 +36,7 @@ async function stopEntry(e, procs) {
       return true;
     }
     case 'ios-simulator': {
-      // Only simulators qa-tool booted are in the list: ones the QA opened stay on.
+      // Only simulators Ladybird booted are in the list: ones the QA opened stay on.
       const I = require('./lib/ios');
       if (e.udid) I.shutdown(e.udid);
       // Close the Simulator window too if we opened it and nothing else runs in it.
@@ -64,13 +64,16 @@ async function stopEntry(e, procs) {
 
 // Browsers launched by Playwright (the browser Claude drives, or test runs)
 // that are still open.
+// This folder's name (e.g. ladybird), so renaming the folder never breaks the check.
+const ROOT_NAME = require('path').basename(c.ROOT);
+
 async function stopTestBrowsers(procs) {
   const byPid = new Map(procs.map((p) => [p.pid, p]));
   const ours = (p) => {
-    // Walk up the parents looking for a qa-tool Playwright process.
+    // Walk up the parents looking for a Ladybird Playwright process.
     let cur = p;
     for (let i = 0; cur && i < 10; i++) {
-      if (/@playwright[\\/](mcp|test)|playwright[\\/]cli|qa-tool/.test(cur.cmd)) {
+      if (/@playwright[\\/](mcp|test)|playwright[\\/]cli/.test(cur.cmd) || cur.cmd.includes(ROOT_NAME)) {
         if (c.isWindows) return true;
         const cwd = proc.processCwd(cur.pid);
         return !cwd || cwd.startsWith(c.ROOT);

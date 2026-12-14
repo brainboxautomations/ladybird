@@ -35,7 +35,7 @@ readInput();
   process.stdout.write(
     JSON.stringify({
       systemMessage: msgs.join(' '),
-      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: `qa-tool session notice for the QA: ${msgs.join(' ')}` },
+      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: `Ladybird session notice for the QA: ${msgs.join(' ')}` },
     })
   );
 })();

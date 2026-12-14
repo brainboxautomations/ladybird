@@ -30,7 +30,7 @@ const port = Number(portArg);
       const ours = c.loadRunning().entries.find((e) => e.port === port);
       for (const pid of pids) {
         const info = procs.find((p) => p.pid === pid);
-        console.log(`Port ${port}: process ${pid}${ours ? ` (qa-tool: ${ours.project})` : ' (not started by qa-tool)'} — ${(info && info.cmd.slice(0, 120)) || 'unknown'}`);
+        console.log(`Port ${port}: process ${pid}${ours ? ` (Ladybird: ${ours.project})` : ' (not started by Ladybird)'} — ${(info && info.cmd.slice(0, 120)) || 'unknown'}`);
       }
       break;
     }

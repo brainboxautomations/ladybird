@@ -1,6 +1,6 @@
 ---
 name: qa-status
-description: Show what qa-tool has running right now (apps, emulators, simulators, test runs) with their addresses and start times. Cleans up entries that already stopped.
+description: Show what Ladybird has running right now (apps, emulators, simulators, test runs) with their addresses and start times. Cleans up entries that already stopped.
 ---
 
 # /qa-status

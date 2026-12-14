@@ -104,7 +104,7 @@ if (tool === 'Bash') {
     deny('Run phone flows with: node scripts/run-flows.js <run-folder>  (it checks them and keeps the live app safe).');
   }
   if (/(^|[\s;&|/\\])maestro(\.bat)?\s+(--?\S+\s+)*cloud\b/.test(cmd)) {
-    deny('Maestro Cloud is not set up for qa-tool. Phone tests run on this computer.');
+    deny('Maestro Cloud is not set up for Ladybird. Phone tests run on this computer.');
   }
   // Raw adb taps/typing would bypass the phone guard when testing the live app.
   if (/\badb(\.exe)?\b[^;&|]*\bshell\b[^;&|]*\b(input|am\s+(start|broadcast)|content\s+(insert|update|delete)|pm\s+clear)\b/.test(cmd) || /\badb(\.exe)?\b[^;&|]*\b(uninstall|emu\s+sms)\b/.test(cmd)) {
@@ -114,12 +114,12 @@ if (tool === 'Bash') {
     }
   }
   // iPhone simulators: never wipe, delete, rename or shut them down directly
-  // (some may be the QA's own). qa-tool's scripts do the safe parts.
+  // (some may be the QA's own). Ladybird's scripts do the safe parts.
   if (/\bsimctl\b[^;&|\n]*\b(erase|delete|shutdown|uninstall|unpair|rename|clone|create)\b/.test(cmd)) {
-    deny('Blocked: simulators are only started and stopped by qa-tool (node scripts/ios.js, node scripts/stop.js). Simulators the QA uses themselves must not be changed.');
+    deny('Blocked: simulators are only started and stopped by Ladybird (node scripts/ios.js, node scripts/stop.js). Simulators the QA uses themselves must not be changed.');
   }
   if (/\badb(\.exe)?\b[^;&|\n]*\bemu\s+kill\b/.test(cmd)) {
-    deny('Blocked: stop virtual phones with node scripts/stop.js (it only stops the ones qa-tool started).');
+    deny('Blocked: stop virtual phones with node scripts/stop.js (it only stops the ones Ladybird started).');
   }
   // Raw simulator actions would bypass the phone guard when testing the live app.
   if (/\bsimctl\b[^;&|\n]*\b(openurl|privacy|push|addmedia|pbcopy|keychain|location)\b/.test(cmd)) {
@@ -134,11 +134,11 @@ if (tool === 'Bash') {
 // ---------- Maestro MCP (phones) ----------
 if (tool.startsWith('mcp__maestro__')) {
   const action = tool.replace('mcp__maestro__', '');
-  if (/cloud/.test(action)) deny('Maestro Cloud is not set up for qa-tool. Phone tests run on this computer.');
+  if (/cloud/.test(action)) deny('Maestro Cloud is not set up for Ladybird. Phone tests run on this computer.');
   if (action !== 'run') allow(); // list_devices, inspect_screen, take_screenshot, cheat_sheet: look-only
   const ms = mobileSession();
   // Only the device chosen for this test: the QA may have their own phones
-  // or emulators connected that qa-tool must not touch.
+  // or emulators connected that Ladybird must not touch.
   if (ms && ms.device && ti.device_id && ti.device_id !== ms.device) {
     deny(`This test uses the device ${ms.device}. Run phone flows only there (other connected devices may be personal ones).`);
   }

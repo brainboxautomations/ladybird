@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// GitHub sign-in, so qa-tool can download private projects the QA has access to.
+// GitHub sign-in, so Ladybird can download private projects the QA has access to.
 //
 //   node scripts/github.js status [--json]     installed? signed in? as whom?
 //   node scripts/github.js install             private copy of the GitHub CLI in .qa/tools/gh (no admin rights)
@@ -9,7 +9,7 @@
 //   node scripts/github.js cancel              stop a sign-in that wasn't finished
 //   node scripts/github.js check <repo-url>    can the signed-in account see this project?
 //
-// No password or token ever passes through qa-tool or the chat.
+// No password or token ever passes through Ladybird or the chat.
 
 const fs = require('fs');
 const path = require('path');
@@ -42,7 +42,7 @@ function assetName(version) {
 }
 
 async function download(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'qa-tool' }, redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'User-Agent': 'ladybird' }, redirect: 'follow' });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }

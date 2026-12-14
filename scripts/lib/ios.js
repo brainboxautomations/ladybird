@@ -1,7 +1,7 @@
 'use strict';
 // iPhone simulator helpers (macOS only). Real iPhones are manual testing only.
 //
-// Everything goes through `xcrun simctl`. qa-tool never erases, deletes or
+// Everything goes through `xcrun simctl`. Ladybird never erases, deletes or
 // changes simulators; it only boots one, installs/opens the app under test,
 // takes screenshots, and shuts down the simulator it booted itself.
 

@@ -1,6 +1,6 @@
 ---
 name: qa-setup
-description: Check that this computer has everything qa-tool needs (Node, Git, the test browser, and phone tools when available) and fix what can be fixed automatically. Prints a simple ✅ ready / ❌ missing checklist.
+description: Check that this computer has everything Ladybird needs (Node, Git, the test browser, and phone tools when available) and fix what can be fixed automatically. Prints a simple ✅ ready / ❌ missing checklist.
 ---
 
 # /qa-setup
@@ -9,7 +9,7 @@ description: Check that this computer has everything qa-tool needs (Node, Git, t
    (If even `node` is missing, the command fails: tell the QA to install the
    LTS version from https://nodejs.org, then close and reopen the Claude app.)
 2. Show the checklist **as printed** (it already uses ✅ / ❌ and 👉 steps).
-3. If anything ❌ can be fixed automatically (qa-tool helpers, test browser), ask:
+3. If anything ❌ can be fixed automatically (Ladybird helpers, test browser), ask:
    "Want me to fix what I can?" → "Yes, fix it" / "Not now".
    On yes: `Installing…` then `node scripts/setup-check.js --fix` and show the new checklist.
 4. For things only the QA can install (Node, Git, Xcode, Android Studio), give

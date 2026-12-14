@@ -24,7 +24,7 @@ const G = require('./lib/github');
 const args = c.parseArgs();
 const [action, name, ...rest] = args._;
 
-// For GitHub projects, use the qa-tool GitHub sign-in (scripts/github.js) for
+// For GitHub projects, use the Ladybird GitHub sign-in (scripts/github.js) for
 // this one command only; the QA's own Git settings are never changed.
 function git(argv, cwd, repo) {
   argv = [...G.gitAuthArgs(repo || ''), ...argv];
@@ -223,7 +223,7 @@ switch (action) {
     // Can we reach it? A warning only: it may need a VPN or office network.
     let reach = '';
     try {
-      const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 qa-tool' } });
+      const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 ladybird' } });
       reach = r.status < 500 ? `opens (status ${r.status})` : `answers with an error (status ${r.status})`;
     } catch {
       reach = 'unreachable';

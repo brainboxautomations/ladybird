@@ -179,7 +179,7 @@ async function findFreePort(preferred = 3000, avoid = []) {
 // Resolves with the HTTP status once anything answers on the port.
 function httpPing(port, host, timeout = 3000, path = '/') {
   return new Promise((resolve) => {
-    const req = http.get({ host, port, path, timeout, headers: { 'user-agent': 'qa-tool' } }, (res) => {
+    const req = http.get({ host, port, path, timeout, headers: { 'user-agent': 'ladybird' } }, (res) => {
       res.resume();
       resolve(res.statusCode);
     });

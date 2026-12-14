@@ -1,6 +1,8 @@
 # Ladybird
 
-*A guide and toolkit for QA testers. Its folder is called `qa-tool`.*
+*A guide and toolkit for QA testers.*
+
+**Guide website:** https://brainboxautomations.github.io/ladybird/
 
 Test websites, Android apps and iPhone apps by chatting with Claude. You don't need
 to write or change any code.
@@ -24,10 +26,11 @@ You need three things on your computer:
 
 Then:
 
-1. Get the Ladybird folder (it's called `qa-tool`) onto your computer. Ask a developer, or download
-   it as a ZIP from where your team keeps it and unzip it, for example to your
-   Documents folder.
-2. Open the Claude app, go to **Code**, and choose the `qa-tool` folder.
+1. Get the `ladybird` folder onto your computer: on
+   https://github.com/brainboxautomations/ladybird click **Code → Download ZIP**,
+   then unzip it, for example into your Documents folder. (It unzips as
+   `ladybird-main`; you can rename it to `ladybird` or leave it.)
+2. Open the Claude app, go to **Code**, and choose the `ladybird` folder.
 3. Type **`/qa-setup`** and press Enter. Claude checks everything and shows a
    list:
    - ✅ means ready
@@ -175,7 +178,7 @@ Each run creates a **report.html** you can open in any browser, even offline:
 - a **Copy as ticket** button. Paste the result straight into Jira, Linear and similar tools.
 - a **Download CSV** button for Excel or Google Sheets
 
-**dashboard.html** in the `qa-tool` folder lists every project and its
+**dashboard.html** in the `ladybird` folder lists every project and its
 latest reports.
 
 To rebuild a report after you've asked Claude to change something (for

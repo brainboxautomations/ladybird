@@ -256,7 +256,7 @@ While they work, relay their short progress lines.
 - If full testing was on: say "Full testing on the live <site/app> is now off."
   (`node scripts/stop.js <name>` ends it; with --keep it stays until /qa-exit or 8 hours.)
 - Unless the QA said keep it running (`--keep` or asked): `node scripts/stop.js <name>`
-  (stops the app and any virtual phone / iPhone simulator qa-tool started for
+  (stops the app and any virtual phone / iPhone simulator Ladybird started for
   this project; ones the QA opened themselves are left alone), then say
   "Stopped the app. Nothing is running now." (use the script's last line).
 - If kept: "The app is still running at <url>. Type /qa-exit when you're done."

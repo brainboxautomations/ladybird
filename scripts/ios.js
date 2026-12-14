@@ -39,7 +39,7 @@ function ensureTools() {
   if (!I.simctlWorks()) c.fail('The iPhone simulator tools are not ready.', NO_XCODE);
 }
 
-// --device, else the device chosen for this test, else the one qa-tool
+// --device, else the device chosen for this test, else the one Ladybird
 // started, else the only open one.
 function pickDevice() {
   ensureTools();
@@ -118,7 +118,7 @@ function explainInstallError(out) {
         .map((d) => ({ ...d, started_by_qa_tool: ours.includes(d.udid) }));
       if (args.json) return console.log(JSON.stringify(list, null, 2));
       if (!list.length) return console.log('No iPhone simulators yet. In Xcode: Window → Devices and Simulators → Simulators → "+".');
-      for (const d of list) console.log(`- ${label(d)} [${d.udid}] — ${d.booted ? 'running' : 'off'}${d.started_by_qa_tool ? ', started by qa-tool' : ''}`);
+      for (const d of list) console.log(`- ${label(d)} [${d.udid}] — ${d.booted ? 'running' : 'off'}${d.started_by_qa_tool ? ', started by Ladybird' : ''}`);
       break;
     }
 

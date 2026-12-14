@@ -1,4 +1,4 @@
-# qa-tool — instructions for Claude
+# Ladybird — instructions for Claude
 
 You are helping a **QA tester who does not write code**. They use this repo
 to audit other teams' websites and phone apps (Android, and iPhone on a Mac). They will never edit
@@ -74,7 +74,7 @@ code here, and neither will you inside the projects you test.
 
 ```
 projects.yaml            every project (Claude fills it in, QA confirms)
-.qa/running.json         everything currently started by qa-tool
+.qa/running.json         everything currently started by Ladybird
 workspace/<name>/app/    the cloned project — READ-ONLY
 workspace/<name>/.env.qa its secrets (never print)
 workspace/<name>/builds/ phone builds from developers (Android: APK, not AAB; iPhone: simulator .app or .zip, not .ipa)

@@ -1,5 +1,5 @@
 'use strict';
-// Shared helpers for every qa-tool script. Node only, no shell tricks,
+// Shared helpers for every Ladybird script. Node only, no shell tricks,
 // so everything behaves the same on Windows, macOS and Linux.
 
 const fs = require('fs');

@@ -1,6 +1,6 @@
 ---
 name: qa-exit
-description: Stop everything qa-tool started (local apps and all their child processes, test browsers, Android emulators, iPhone simulators) and check the ports are free. /qa-exit <project> stops just one project.
+description: Stop everything Ladybird started (local apps and all their child processes, test browsers, Android emulators, iPhone simulators) and check the ports are free. /qa-exit <project> stops just one project.
 argument-hint: "[project]"
 ---
 
@@ -18,7 +18,7 @@ Arguments: `$ARGUMENTS`
 
 Report with the script's last line only, e.g.
 "Stopped 3 things. Nothing is running now."
-Virtual phones and iPhone simulators qa-tool started are shut down; ones the QA
+Virtual phones and iPhone simulators Ladybird started are shut down; ones the QA
 opened themselves are never stopped (say so if the QA asks why one is still open).
 If it says a port is still busy, add: "Something else on this computer is using
-that port — that's not from qa-tool, so I left it alone."
+that port — that's not from Ladybird, so I left it alone."

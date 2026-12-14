@@ -1,5 +1,5 @@
 {
-  "name": "qa-tool",
+  "name": "ladybird",
   "version": "0.1.0",
   "private": true,
   "description": "QA audit workspace for Claude Code: test websites and mobile apps without writing code.",

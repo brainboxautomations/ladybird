@@ -71,7 +71,7 @@ function newRun(name, opts) {
   const fixture = path.relative(path.join(dir, 'tests'), path.join(c.ROOT, 'scripts', 'lib', 'qa-fixture.js')).split(path.sep).join('/');
   fs.writeFileSync(
     path.join(dir, 'tests', 'qa-fixture.js'),
-    `// Do not edit: adds qa-tool's production guard to every test.\nmodule.exports = require('${fixture}');\n`
+    `// Do not edit: adds Ladybird's production guard to every test.\nmodule.exports = require('${fixture}');\n`
   );
 
   let url = opts.url || '';

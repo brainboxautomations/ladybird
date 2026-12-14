@@ -1,4 +1,4 @@
-/* qa-tool guide — "Retro Ribbon" theme.
+/* Ladybird guide — "Retro Ribbon" theme.
    Cream page on a teal pattern, black outlines, hard offset shadows,
    flat colours and tattoo-flash graphics. Fonts are bundled in assets/fonts. */
 
@@ -508,3 +508,6 @@ footer.foot { background: var(--ink); color: #cfc7b8; border-top: 3px solid var(
   .logo .spark.bugmark { width: 46px; height: 46px; right: -22px; top: -28px; }
 }
 @media (prefers-reduced-motion: reduce) { .logo:hover .spark.bugmark { animation: none; } }
+
+/* long links (like the GitHub address) wrap instead of pushing the page sideways */
+li a, p a, td a { overflow-wrap: anywhere; }

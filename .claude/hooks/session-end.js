@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// SessionEnd: stop everything qa-tool started, so nothing is left running.
+// SessionEnd: stop everything Ladybird started, so nothing is left running.
 
 const path = require('path');
 const fs = require('fs');

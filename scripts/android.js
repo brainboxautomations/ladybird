@@ -118,7 +118,7 @@ function explainInstallError(out) {
       }));
       if (args.json) return console.log(JSON.stringify(rich, null, 2));
       if (!rich.length) return console.log('No Android phone or emulator is connected.');
-      for (const d of rich) console.log(`- ${d.name || d.model || d.serial} (${d.kind === 'emulator' ? 'virtual phone' : 'phone'}) [${d.serial}] — ${d.ready ? 'ready' : d.problem || d.state}${d.started_by_qa_tool ? ', started by qa-tool' : ''}`);
+      for (const d of rich) console.log(`- ${d.name || d.model || d.serial} (${d.kind === 'emulator' ? 'virtual phone' : 'phone'}) [${d.serial}] — ${d.ready ? 'ready' : d.problem || d.state}${d.started_by_qa_tool ? ', started by Ladybird' : ''}`);
       break;
     }
 

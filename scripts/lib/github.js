@@ -3,8 +3,8 @@
 // - Uses the gh already on this computer, or a private copy in .qa/tools/gh
 //   (downloaded by `node scripts/github.js install`, no admin rights needed).
 // - The sign-in is a browser flow: the QA types a one-time code on github.com
-//   and clicks "Authorize". No passwords or tokens pass through qa-tool.
-// - The QA's own Git settings are never changed: qa-tool passes the sign-in to
+//   and clicks "Authorize". No passwords or tokens pass through Ladybird.
+// - The QA's own Git settings are never changed: Ladybird passes the sign-in to
 //   its own git commands only (see gitAuthArgs).
 
 const fs = require('fs');

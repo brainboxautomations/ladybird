@@ -9,7 +9,7 @@ function loadYaml() {
     return require('yaml');
   } catch {
     fail(
-      'The qa-tool helpers are not installed yet.',
+      'The Ladybird helpers are not installed yet.',
       'Type /qa-setup and I will install them for you.'
     );
   }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-// /qa-setup: check that this computer has everything qa-tool needs.
+// /qa-setup: check that this computer has everything Ladybird needs.
 //   node scripts/setup-check.js         check only, print ✅ / ❌ checklist
-//   node scripts/setup-check.js --fix   also install the qa-tool helpers and the test browser
+//   node scripts/setup-check.js --fix   also install the Ladybird helpers and the test browser
 //   node scripts/setup-check.js --json
 
 const fs = require('fs');
@@ -24,7 +24,7 @@ function add(group, name, ok, detail, fix) {
 }
 
 function npmInstall() {
-  console.log('Installing the qa-tool helpers (one time, about a minute)…');
+  console.log('Installing the Ladybird helpers (one time, about a minute)…');
   const r = spawnSync(isWindows ? 'npm.cmd' : 'npm', ['install', '--no-audit', '--no-fund'], { cwd: ROOT, stdio: 'inherit', shell: isWindows });
   return r.status === 0;
 }
@@ -68,7 +68,7 @@ add(
 
 let helpersOk = fs.existsSync(path.join(ROOT, 'node_modules', 'yaml')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'test')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'mcp'));
 if (!helpersOk && args.fix && nodeMajor >= 20) helpersOk = npmInstall();
-add('Basics', 'qa-tool helpers', helpersOk, helpersOk ? 'installed' : 'not installed', 'Type /qa-setup and say "fix it", or ask me to install them.');
+add('Basics', 'Ladybird helpers', helpersOk, helpersOk ? 'installed' : 'not installed', 'Type /qa-setup and say "fix it", or ask me to install them.');
 
 let browserOk = helpersOk && browserInstalled();
 if (helpersOk && !browserOk && args.fix) browserOk = installBrowser() && browserInstalled();

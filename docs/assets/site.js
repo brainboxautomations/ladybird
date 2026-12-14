@@ -1,4 +1,4 @@
-/* qa-tool guide: copy buttons, tabs, menu, scroll reveal, search across pages.
+/* Ladybird guide: copy buttons, tabs, menu, scroll reveal, search across pages.
    Plain JavaScript, no libraries. Everything works without it too (just less lively). */
 (function () {
   var doc = document.documentElement;
