@@ -67,7 +67,9 @@ code here, and neither will you inside the projects you test.
    themselves.
 7. **Leave nothing running.** At the end of `/qa`, stop the app with
    `node scripts/stop.js <name>` unless the QA said "keep it running".
-8. Don't invent findings. Each finding needs evidence: a file and line, or a
+8. **Be honest about the limits.** Say what wasn't tested. "Fixed" and
+   "confirmed" are only for things someone actually tried again.
+9. Don't invent findings. Each finding needs evidence: a file and line, or a
    URL plus steps that reproduce it, ideally with a screenshot.
 
 ## Where things are
@@ -80,10 +82,14 @@ workspace/<name>/.env.qa its secrets (never print)
 workspace/<name>/builds/ phone builds from developers (Android: APK, not AAB; iPhone: simulator .app or .zip, not .ipa)
 workspace/<name>/results/<YYYY-MM-DD_HHMM>_<env>/
     run.json  findings.json  findings.csv  report.html  mobile-summary.json
+    review.json          double-check results and joined duplicates (only through verify.js)
+    previous.json        last run's issues and whether they're fixed (only through retest.js)
+    coverage/<agent>.json  journeys tested, partly tested or skipped, and why
     parts/<agent>.json   each checker's findings (merged into findings.json)
     notes/<agent>.md     plain-language notes (shown in the report)
     screenshots/  tests/ (Playwright .spec.ts and Maestro .yaml phone flows)
     inbox/        guided testing: the QA drops phone screenshots here
+practice/                a shop with 20 planted bugs, to measure how good Ladybird is
 .qa/devices.json         the QA's answers: which phones they have, how they connect
 dashboard.html           index of all projects and latest reports
 ```
@@ -116,7 +122,11 @@ dashboard.html           index of all projects and latest reports
 | iPhone simulators (Mac) | `node scripts/ios.js devices\|start-simulator <name\|udid> --project <name>` |
 | iPhone app | `node scripts/ios.js builds\|install\|installed\|launch <name>` · `screenshot <file>` (`--device <udid>`) |
 | Run phone flows | `node scripts/run-flows.js <run-folder> [--only file.yaml]` |
-| Run generated tests | `node scripts/run-tests.js <run-folder>` |
+| Run generated tests | `node scripts/run-tests.js <run-folder> [--browsers all]` (all = also the Firefox and Safari engines) |
+| Accessibility and speed (look-only) | `node scripts/site-checks.js <run-folder> [--pages /,/login]` |
+| Last run's tests and issues | `node scripts/retest.js prepare\|list <run-folder>` · `set <run-folder> <P-id> fixed\|still-there --note "…"` |
+| Double-check, join duplicates | `node scripts/verify.js list <run-folder>` · `set <run-folder> <F-id> confirmed\|not-repeated\|needs-person --note "…"` · `same\|different <run-folder> <F-id> <F-id>` |
+| Measure Ladybird itself | `node scripts/practice.js start\|score <run>\|history\|remove` (or /qa-practice) |
 | Build report | `node scripts/report.js finalize <run-folder>` (merge parts) / `build` (from findings.json) |
 
 ## Findings schema
@@ -138,7 +148,7 @@ Each checker writes `parts/<agent>.json` — a JSON array of findings:
   "actual": "The page reloads with no message",
   "suggested_fix": "Short, concrete suggestion for the developer",
   "screenshot": "screenshots/login-empty-email.png",
-  "found_by": "code-auditor | coverage-analyst | web-tester | mobile-tester | qa-manual"
+  "found_by": "code-auditor | coverage-analyst | web-tester | mobile-tester | finding-checker | site-checks | qa-manual"
 }
 ```
 
@@ -147,6 +157,7 @@ login broken for everyone. **high**: a main journey broken or wrong for many
 users. **medium**: works but wrong in some cases, confusing, or a missing
 validation. **low**: cosmetic, typos, minor polish.
 
+Optional `same_as`: `"P001"` when it's an issue from last time (`retest.js list`).
 `line` is `null` for URL findings. `screenshot` is `null` if none. Paths in
 `screenshot` are relative to the run folder.
 
@@ -161,6 +172,8 @@ validation. **low**: cosmetic, typos, minor polish.
 - **mobile-tester** — taps through the Android or iPhone app on the chosen
   device or simulator (Maestro MCP), saves screenshots and `.yaml` flows, runs
   them with `run-flows.js`.
+- **finding-checker** — after the others, repeats every critical and high issue
+  from scratch and joins issues with the same cause. Uses the shared test browser.
 - **Guided testing** (not a subagent: you do it with the QA, step by step) —
   `.claude/skills/qa/guided-testing.md`. Findings in `parts/qa-manual.json`.
 

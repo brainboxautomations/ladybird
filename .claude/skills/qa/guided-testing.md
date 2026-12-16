@@ -5,7 +5,8 @@ prefers it. You run this yourself in the main conversation (not a subagent):
 it needs the QA's answers step by step.
 
 ## Set up
-- Run folder: `node scripts/run.js new <name> --env <staging|prod> --depth <full|smoke> --platforms <ios|android> --mode manual --json`.
+- Run folder: `node scripts/run.js new <name> --env <staging|prod> --depth <full|smoke> --platforms <ios|android> --mode manual --json`,
+  then (after `confirm-prod` on prod) `node scripts/retest.js prepare <dir>`.
 - **Prod** (the store app): ask "Look only, or full testing with a test
   account?" as in SKILL.md 4p. Look only: "we only look around (and log in with
   the test account if you have one), no posting, deleting or changing settings"
@@ -69,4 +70,10 @@ progress is in the notes file, so you can pick up later.
 - Notes → `<dir>/notes/qa-manual.md`: phone model and iOS/Android version (ask
   once: Settings → General → About on iPhone), app version if shown, and the
   checklist as a list with ✅ / ❌ / ⏭️ per step.
+- Journeys → `<dir>/coverage/qa-manual.json`: every journey on the checklist as
+  `{ "journey", "platform", "status": "tested|partly|skipped", "reason", "checked": [] }`
+  (`reason` is needed for partly and skipped, e.g. "The QA had no test account").
+- Tested before? `node scripts/retest.js list <dir>` shows last time's issues: put
+  them on the checklist and save what the QA saw with
+  `node scripts/retest.js set <dir> <P-id> fixed|still-there --note "…"`.
 - Then the usual report step: `node scripts/report.js finalize <dir>`.

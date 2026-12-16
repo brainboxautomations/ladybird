@@ -132,6 +132,14 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
   is tested. **One phone system per run**: if both Android and iPhone are
   chosen, make two runs — the first with `web,android` (or just `android`), the
   second with `--platforms ios` — and run sections 4a/4b and 5 for each.
+- Look at what we learned last time: `node scripts/retest.js prepare <dir>`
+  (on production: after `confirm-prod` in 4p/4a/4b). It copies last time's saved
+  tests and issues, so the testers check them again. Tell the QA in one line
+  ("I'll also check the 7 issues from last time.").
+- **Full audit of a website:** if `node scripts/setup-check.js` shows the Firefox
+  and Safari engines as not installed, offer once: "Also test in the engines
+  behind Firefox and Safari? It's a one-time download." → "Yes" / "No, skip".
+  On yes: `node scripts/setup-check.js --browsers`.
 - **Local + website check:**
   - `Installing…` → `node scripts/install.js <name>`
   - `Starting the app…` → `node scripts/start.js <name> --json` → URL.
@@ -245,10 +253,27 @@ Pass each agent: project name, run folder `dir`, environment, base URL, depth.
   another — they share one test browser. One mobile-tester per device.
 While they work, relay their short progress lines.
 
+## 5b. Double-check (skip for smoke tests)
+When every tester is done:
+1. `node scripts/report.js finalize <dir>` → merges the findings and gives them ids.
+2. `node scripts/verify.js list <dir>`. If it lists anything: `Double-checking the
+   serious issues…` → start **`finding-checker`** (same inputs as the testers). Never
+   while a web-tester or mobile-tester is still using the browser or that phone.
+   The app must still be running.
+Guided testing doesn't need this: a person already saw those issues.
+
 ## 6. Report
 - `node scripts/report.js finalize <dir>` → merges `parts/`, writes
   findings.json, findings.csv, report.html and refreshes dashboard.html.
-- Tell the QA in 3–6 lines: counts by severity, the top 3 issues in one line
+- If it warns that a journey has no reason or status, fix the file in `coverage/`
+  and run it again.
+- Say what was **not** tested and why, in one line. Never call the app "fine" or
+  "bug-free": say "I found no issues in what I tested".
+- If it was tested before, say what's new, still there and fixed. Only use the
+  word "fixed" for issues the report lists as fixed.
+- Issues marked "couldn't repeat" aren't counted; "needs a person" means the QA
+  should try it by hand: offer to guide them.
+- Tell the QA in 3–8 lines: counts by severity, the top 3 issues in one line
   each, and where the report is (give the full path to `report.html` so it
   can be opened; offer to open it with `node scripts/open.js <path>`).
 

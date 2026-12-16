@@ -3,6 +3,7 @@
 // /qa-setup: check that this computer has everything Ladybird needs.
 //   node scripts/setup-check.js         check only, print ✅ / ❌ checklist
 //   node scripts/setup-check.js --fix   also install the Ladybird helpers and the test browser
+//   node scripts/setup-check.js --browsers   also install the Firefox and Safari engines
 //   node scripts/setup-check.js --json
 
 const fs = require('fs');
@@ -29,10 +30,10 @@ function npmInstall() {
   return r.status === 0;
 }
 
-function installBrowser() {
-  console.log('Downloading the test browser (one time, about 150 MB)…');
+function installBrowser(names = ['chromium']) {
+  console.log(names.includes('chromium') ? 'Downloading the test browser (one time, about 150 MB)…' : 'Downloading the Firefox and Safari engines (one time)…');
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
-  const r = spawnSync(process.execPath, [cli, 'install', 'chromium'], { cwd: ROOT, stdio: 'inherit' });
+  const r = spawnSync(process.execPath, [cli, 'install', ...names], { cwd: ROOT, stdio: 'inherit' });
   return r.status === 0;
 }
 
@@ -66,13 +67,22 @@ add(
     : 'Open the Terminal app, type: xcode-select --install and press Enter, then follow the pop-up.'
 );
 
-let helpersOk = fs.existsSync(path.join(ROOT, 'node_modules', 'yaml')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'test')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'mcp'));
+let helpersOk = fs.existsSync(path.join(ROOT, 'node_modules', 'yaml')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'test')) && fs.existsSync(path.join(ROOT, 'node_modules', '@playwright', 'mcp')) && fs.existsSync(path.join(ROOT, 'node_modules', 'axe-core'));
 if (!helpersOk && args.fix && nodeMajor >= 20) helpersOk = npmInstall();
 add('Basics', 'Ladybird helpers', helpersOk, helpersOk ? 'installed' : 'not installed', 'Type /qa-setup and say "fix it", or ask me to install them.');
 
 let browserOk = helpersOk && browserInstalled();
 if (helpersOk && !browserOk && args.fix) browserOk = installBrowser() && browserInstalled();
 add('Website testing', 'Test browser (Chromium)', browserOk, browserOk ? 'installed' : 'not installed', 'Type /qa-setup and say "fix it" — I will download it for you.');
+
+// Optional: the engines behind Firefox and Safari. Never a ❌.
+if (helpersOk) {
+  const B = require('./lib/browsers');
+  const extra = Object.keys(B.BROWSERS).filter((b) => b !== 'chromium');
+  if (args.browsers && extra.some((b) => !B.installed(b))) installBrowser(extra.filter((b) => !B.installed(b)));
+  const have = extra.filter(B.installed);
+  add('Website testing', 'Firefox and Safari engines (optional)', true, have.length === extra.length ? 'installed' : 'not installed: ask me to "add the other browsers" to test there too', '');
+}
 
 // Optional: only needed for private GitHub projects. Never a ❌.
 const ghs = require('./lib/github').status();

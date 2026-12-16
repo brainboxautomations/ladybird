@@ -40,4 +40,30 @@
 #     test_accounts_note: "1Password vault 'QA', item 'Shop staging'"
 #     confirmed: true
 
-projects: []
+projects:
+  - name: practice-shop
+    repo: practice
+    branch: ""
+    type: web
+    stack: Node.js website
+    install: ""
+    start: node server.js
+    port: 4100
+    urls:
+      local: ""
+      staging: ""
+      prod: ""
+    prod_extra_hosts: []
+    app_id:
+      android: ""
+      ios: ""
+    checks:
+      e2e: true
+      code: true
+      coverage: false
+    test_command: ""
+    coverage_command: ""
+    env_example: ""
+    test_accounts_note: One customer account, saved as QA_TEST_EMAIL / QA_TEST_PASSWORD
+    confirmed: true
+    added_at: 2026-12-16

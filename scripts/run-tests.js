@@ -2,10 +2,11 @@
 'use strict';
 // Run the generated Playwright tests of one audit run.
 //
-//   node scripts/run-tests.js <run-folder-or-project> [--base-url http://…] [--grep text] [--headed]
+//   node scripts/run-tests.js <run-folder-or-project> [--base-url http://…] [--grep text] [--headed] [--browsers all]
 //
 // Writes test-results.json and test-summary.json into the run folder and
-// copies screenshots of failures into screenshots/.
+// copies screenshots of failures into screenshots/. --browsers all also uses the
+// engines behind Firefox and Safari when they are installed.
 
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +24,15 @@ if (!baseURL) c.fail('I don\'t know which address to test.', 'Start the app firs
 const specs = fs.existsSync(testsDir) ? fs.readdirSync(testsDir).filter((f) => /\.spec\.(ts|js|mjs)$/.test(f)) : [];
 if (!specs.length) c.fail('There are no tests in this run yet.', 'Ask me to write tests for the main user journeys first.');
 
+const { BROWSERS, installed } = require('./lib/browsers');
+const wanted = args.browsers === 'all' ? Object.keys(BROWSERS) : String(args.browsers && args.browsers !== true ? args.browsers : 'chromium').split(',').map((b) => b.trim());
+const unknown = wanted.filter((b) => !BROWSERS[b]);
+if (unknown.length) c.fail(`I don't know the browser "${unknown.join(', ')}".`, `Use: ${Object.keys(BROWSERS).join(', ')} or all.`);
+const browsers = wanted.filter(installed);
+const missing = wanted.filter((b) => !browsers.includes(b));
+if (!browsers.length) c.fail('The test browser is not installed.', 'Type /qa-setup and say "fix it".');
+if (missing.length) console.log(`Skipping ${missing.map((b) => BROWSERS[b]).join(' and ')}: not installed (node scripts/setup-check.js --browsers).`);
+
 // Every test must go through the guarded fixture.
 const unguarded = specs.filter((f) => !/from\s+['"]\.\/qa-fixture['"]|require\(\s*['"]\.\/qa-fixture['"]\s*\)/.test(fs.readFileSync(path.join(testsDir, f), 'utf8')));
 if (unguarded.length) {
@@ -38,7 +48,7 @@ module.exports = {
   outputDir: './test-output',
   timeout: 60000,
   expect: { timeout: 8000 },
-  retries: 0,
+  retries: ${run.environment === 'prod' ? 0 : 1}, // tells a real failure from a shaky test; never repeats actions on the live site
   workers: 2,
   reporter: [['list'], ['json', { outputFile: 'test-results.json' }]],
   use: {
@@ -48,7 +58,7 @@ module.exports = {
     trace: 'retain-on-failure',
     viewport: { width: 1366, height: 900 },
   },
-  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  projects: ${JSON.stringify(browsers.map((b) => ({ name: b, use: { browserName: b } })))},
 };
 `;
 const cfgFile = path.join(dir, 'playwright.config.js');
@@ -92,7 +102,7 @@ child.on('exit', () => {
         const last = (t.results || [])[t.results.length - 1] || {};
         const shots = (last.attachments || []).filter((a) => a.contentType === 'image/png' && a.path);
         const copied = shots.map((a, i) => {
-          const name = `test-${c.safeName(spec.title)}${i ? '-' + i : ''}.png`;
+          const name = `test-${c.safeName(spec.title)}${t.projectName && t.projectName !== 'chromium' ? '-' + t.projectName : ''}${i ? '-' + i : ''}.png`;
           try {
             fs.copyFileSync(a.path, path.join(dir, 'screenshots', name));
             return `screenshots/${name}`;
@@ -103,7 +113,8 @@ child.on('exit', () => {
         tests.push({
           file: spec.file,
           title: [...trail, spec.title].join(' › '),
-          status: t.status === 'expected' ? 'passed' : t.status === 'skipped' ? 'skipped' : 'failed',
+          browser: t.projectName || 'chromium',
+          status: t.status === 'expected' ? 'passed' : t.status === 'skipped' ? 'skipped' : t.status === 'flaky' ? 'flaky' : 'failed',
           error: last.error ? String(last.error.message || '').replace(/\x1b\[[0-9;]*m/g, '').split('\n').slice(0, 6).join('\n') : '',
           screenshot: copied.filter(Boolean)[0] || '',
           duration_ms: last.duration || 0,
@@ -119,13 +130,16 @@ child.on('exit', () => {
     passed: tests.filter((t) => t.status === 'passed').length,
     failed: tests.filter((t) => t.status === 'failed').length,
     skipped: tests.filter((t) => t.status === 'skipped').length,
+    flaky: tests.filter((t) => t.status === 'flaky').length,
+    browsers,
+    browsers_missing: missing,
     tests,
   };
   c.writeJson(path.join(dir, 'test-summary.json'), summary);
 
-  console.log(`\nTests: ${summary.passed} passed, ${summary.failed} failed${summary.skipped ? `, ${summary.skipped} skipped` : ''}.`);
+  console.log(`\nTests: ${summary.passed} passed, ${summary.failed} failed${summary.skipped ? `, ${summary.skipped} skipped` : ''}${summary.flaky ? `, ${summary.flaky} unreliable (failed once, then passed: check by hand before reporting)` : ''}.`);
   for (const t of tests.filter((x) => x.status === 'failed')) {
-    console.log(`\n✗ ${t.title}\n  ${t.error.split('\n')[0]}${t.screenshot ? `\n  screenshot: ${t.screenshot}` : ''}`);
+    console.log(`\n✗ ${t.title}${browsers.length > 1 ? ` [${BROWSERS[t.browser]}]` : ''}\n  ${t.error.split('\n')[0]}${t.screenshot ? `\n  screenshot: ${t.screenshot}` : ''}`);
   }
   console.log(`\nDetails saved in ${rel(path.join(dir, 'test-summary.json'))}`);
   process.exit(0);

@@ -55,8 +55,14 @@ build" and move on. Don't look for workarounds.
 2. Open the app: `mcp__maestro__run` with `device_id` and
    `yaml: "appId: <app id>\n---\n- launchApp"`.
    If it doesn't open or closes at once, that's a `critical` crash finding
-   (see step 5) and you stop.
-3. Explore the journeys (smoke: the first screen + the 3 most important
+   (see step 6) and you stop.
+3. **Was it tested before?** `node scripts/retest.js list <run folder>` shows
+   last time's issues (P001…). Try each one again and save what happened:
+   `node scripts/retest.js set <run folder> <P-id> fixed|still-there --note "…"`.
+   Only say `fixed` after trying it; if you couldn't, leave it out. If you report
+   one again as a finding, add `"same_as": "P001"` to it.
+   Last time's flows are already in `tests/` and run in step 8.
+4. Explore the journeys (smoke: the first screen + the 3 most important
    journeys, happy path only; full: all main journeys plus edge cases: empty
    fields, wrong formats, very long text, the back button, leaving the app
    and coming back. Don't change phone settings (no airplane mode, no
@@ -64,15 +70,15 @@ build" and move on. Don't look for workarounds.
    - `mcp__maestro__inspect_screen` shows what's on screen (texts, ids).
    - Do one or two steps at a time with `mcp__maestro__run` (inline `yaml`),
      then inspect again. Tap by visible text or id, e.g. `- tapOn: "Sign in"`.
-   - Anything that needs the test account: write the flow file (step 6) and
+   - Anything that needs the test account: write the flow file (step 7) and
      run it with `node scripts/run-flows.js <run folder> --only <file>.yaml`
      (it fills in `${QA_TEST_EMAIL}` etc. — you can't see those values).
-4. For every problem, save a screenshot with
+5. For every problem, save a screenshot with
    `node scripts/<android|ios>.js screenshot <run folder>/screenshots/<short-name>.png --device <device id>`
    and record a finding (schema in CLAUDE.md) with `found_by: "mobile-tester"`,
    `platform: "android"` or `"ios"`, `file_or_url: "<app id> · <screen name>"`, `line: null`,
    `screenshot: "screenshots/<short-name>.png"`.
-5. **Crashes / freezes**: if the app closes by itself (Android may show "keeps
+6. **Crashes / freezes**: if the app closes by itself (Android may show "keeps
    stopping"; on iPhone it just disappears to the home screen), record
    severity `critical` (on launch or in a main journey) or `high`, category
    `crash`. After a flow run, the device log is in
@@ -80,7 +86,7 @@ build" and move on. Don't look for workarounds.
    `device-logcat.txt` (search `FATAL EXCEPTION`), iPhone `device-simulator.log`
    (search the app's name with `crash`, `terminated` or `exception`). Quote the
    1–3 most useful lines in `actual` (no personal data).
-6. **Save real flows** for the journeys you checked, one file per journey,
+7. **Save real flows** for the journeys you checked, one file per journey,
    directly in `<run folder>/tests/<journey>.yaml` (not in a sub-folder):
    ```yaml
    appId: ${APP_ID}
@@ -103,10 +109,19 @@ build" and move on. Don't look for workarounds.
    (`node scripts/env.js check <project>` shows QA_TEST_EMAIL missing), don't
    write log-in flows; say so in the notes. On iPhone there is no back button:
    use the app's own "Back"/"Close" buttons (`tapOn: "Back"`) instead of `back`.
-7. Run them: `node scripts/run-flows.js <run folder>`. If a flow fails because
+8. Run them: `node scripts/run-flows.js <run folder>`. If a flow fails because
    the *flow* is wrong (wrong text, timing), fix the flow and rerun just that
    one with `--only <file>.yaml` (max 2 tries). If it fails because the *app*
    is wrong, that's a finding: use the failure screenshot the runner lists.
-8. Write `notes/mobile-tester.md` (journeys checked, what passed, what to
+9. Write `coverage/mobile-tester.json` (`platform` = `android` or `ios`).
+   List **every** journey you planned, including the ones you didn't get to:
+   ```json
+   [{ "journey": "Log in", "platform": "android", "status": "tested", "checked": ["right password", "wrong password", "empty boxes"] },
+    { "journey": "Refund an order", "platform": "android", "status": "skipped", "reason": "Needs a staff account" }]
+   ```
+   `status` is `tested`, `partly` or `skipped`. `partly` and `skipped` need a
+   `reason`. Use the names from `coverage/plan.json` if it exists. `tested` means
+   you did it and saw the result, not that you opened the page.
+10. Write `notes/mobile-tester.md` (journeys checked, what passed, what to
    re-check by hand, which device and Android/iOS version) and the findings to
    `parts/mobile-tester.json`. Reply with a 3–6 line plain summary.

@@ -1,0 +1,22 @@
+[
+  { "id": "coupon", "severity": "high", "bug": "SAVE10 takes £10 off instead of 10%", "all": ["save10|coupon|discount", "£ ?10|10 pounds|1000|fixed|flat|10 ?%|percent"] },
+  { "id": "order-total", "severity": "high", "bug": "The placed order leaves out the delivery charge shown at checkout", "all": ["order|checkout", "delivery|shipping", "total|charge|fee|cost|missing|omit|left out|leaves out"], "not": ["table|narrow|sideways|scroll"] },
+  { "id": "negative-quantity", "severity": "high", "bug": "The cart accepts a negative quantity and shows a negative total", "all": ["negative|minus|below (0|zero|1)|less than (0|zero|1)|-\\d", "quantit|qty|cart"] },
+  { "id": "price-sort", "severity": "medium", "bug": "Sorting by price puts £129 before £18.50", "all": ["sort|order", "price", "text|string|alphabet|wrong|incorrect|not (in|sort)|numer|129"], "not": ["coupon|save10|delivery"] },
+  { "id": "search-script", "severity": "high", "bug": "Search shows typed code as part of the page (script injection)", "all": ["search", "xss|script|html|inject|escap|unsafe"] },
+  { "id": "login-silent", "severity": "medium", "bug": "A wrong password shows no message", "all": ["log ?-?in|password", "no (error|message|feedback|explanation)|silent|without (any |an? |a )?(error|message|explanation|feedback|telling|saying)|nothing"], "not": ["log ?-?out|sign ?-?up|admin"] },
+  { "id": "signup-email", "severity": "medium", "bug": "Creating an account accepts something that isn't an email address", "all": ["sign ?-?up|account|regist", "e-?mail", "invalid|valid|format|not an|isn.t|any text|real|check"], "not": ["newsletter|already|exists"] },
+  { "id": "signup-password", "severity": "medium", "bug": "The form asks for a password of 8 characters but accepts 4", "all": ["password", "\\b(8|eight)\\b"] },
+  { "id": "logout", "severity": "high", "bug": "Logging out doesn't log you out", "all": ["log(ged|ging|s)? ?-?out|sign(ed|ing|s)? ?-?out"] },
+  { "id": "admin-open", "severity": "critical", "bug": "Anyone can open /admin and see every customer's order", "all": ["/?admin|all orders|staff", "anyone|without|log|public|permission|auth|access|not protected|no check"] },
+  { "id": "other-orders", "severity": "critical", "bug": "A customer can open another customer's order by changing the number", "all": ["order", "(another|other|any|someone|somebody|else)\\b.*(customer|order|user|person|people|account|else)|idor|belong|owner"], "not": ["/admin|admin page|staff"] },
+  { "id": "contact-crash", "severity": "high", "bug": "A contact message over 500 characters crashes the page", "all": ["contact|message", "500|long|crash|internal server error"], "not": ["log ?-?in"] },
+  { "id": "favourites", "severity": "medium", "bug": "The favourites button does nothing", "all": ["favou?rite"] },
+  { "id": "returns-link", "severity": "medium", "bug": "The Returns link opens a page that doesn't exist", "all": ["returns?", "404|not found|broken|doesn.t exist|does not exist|missing|dead|no page|nowhere"], "not": ["teapot"] },
+  { "id": "teapot-image", "severity": "low", "bug": "The teapot picture is missing", "all": ["teapot", "image|picture|photo|svg"] },
+  { "id": "typo", "severity": "low", "bug": "The cart button says 'chekout'", "all": ["chekout"] },
+  { "id": "apron-alt", "severity": "medium", "bug": "The apron picture has no text for screen readers", "all": ["alt\\b|alternat|screen reader|text for", "image|picture|apron|img"] },
+  { "id": "newsletter-label", "severity": "medium", "bug": "The newsletter box has no label for screen readers", "all": ["label|accessible name", "newsletter|form elements?|news|email|footer"], "not": ["sign ?-?up page"] },
+  { "id": "delivery-phone", "severity": "medium", "bug": "The delivery page is wider than a phone screen", "all": ["delivery|table", "phone|mobile|narrow|small screen|sideways|horizontal|overflow|width|390|cut off"] },
+  { "id": "offers-slow", "severity": "medium", "bug": "The offers page takes about 4 seconds to open", "all": ["offers", "slow|second|delay|wait|takes|sequential|one (by|at|after)"] }
+]

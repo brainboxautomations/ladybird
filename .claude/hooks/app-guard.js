@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// READ-ONLY GUARD (PreToolUse on Edit / Write / MultiEdit / NotebookEdit / Bash).
+// READ-ONLY GUARD (PreToolUse on Edit / Write / MultiEdit / NotebookEdit / Read / Grep / Glob / Bash).
 //
 // The projects we test live in workspace/<name>/app/. QA never changes them:
 // no editing files, no git commit/push/reset, no deleting. Writing is only
@@ -31,6 +31,24 @@ if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
   if (isSecretFile(abs)) deny('Save secrets with: node scripts/env.js set <project> KEY "value" (it never shows the value).');
   allow();
 }
+
+// While the practice shop is being tested, its answer key stays closed, or the
+// score would mean nothing. (practice.js start/score switch this on and off.)
+const PRACTICE = path.join(ROOT, 'practice').split(path.sep).join('/');
+function practiceRunning() {
+  try {
+    const s = JSON.parse(require('fs').readFileSync(path.join(ROOT, '.qa', 'practice-active.json'), 'utf8'));
+    return Date.parse(s.until) > Date.now();
+  } catch {
+    return false;
+  }
+}
+const NO_PEEKING = 'Blocked: the practice answers stay closed until the test is scored. Look only in workspace/practice-shop/. (To stop early: node scripts/practice.js cancel.)';
+if (['Read', 'Grep', 'Glob'].includes(tool) && practiceRunning()) {
+  const abs = norm(ti.file_path || ti.path || '.');
+  if (abs === PRACTICE || abs.startsWith(PRACTICE + '/') || (tool !== 'Read' && PRACTICE.startsWith(abs + '/'))) deny(NO_PEEKING);
+}
+if (tool === 'Bash' && /(^|[\s'"=/\\])practice([\\/]|\s|['"]|$)/.test(String(ti.command || '')) && practiceRunning()) deny(NO_PEEKING);
 
 if (tool === 'Read') {
   const abs = norm(ti.file_path);

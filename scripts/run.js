@@ -13,6 +13,7 @@
 //     run.json         what/where/when
 //     findings.json    source of truth (built from parts/ by report.js finalize)
 //     parts/           each checker writes its own <agent>.json here
+//     coverage/        which journeys were tested, partly tested or skipped
 //     notes/           plain-language notes from each checker (.md)
 //     screenshots/
 //     tests/           generated Playwright .spec.ts files
@@ -65,7 +66,7 @@ function newRun(name, opts) {
   const base = path.join(c.resultsDir(p.name), `${c.timestamp()}_${env}`);
   let dir = base;
   for (let i = 2; fs.existsSync(dir); i++) dir = `${base}-${i}`;
-  for (const sub of ['parts', 'notes', 'screenshots', 'tests']) c.ensureDir(path.join(dir, sub));
+  for (const sub of ['parts', 'notes', 'screenshots', 'tests', 'coverage']) c.ensureDir(path.join(dir, sub));
 
   // Shim so generated tests can simply: import { test, expect } from './qa-fixture';
   const fixture = path.relative(path.join(dir, 'tests'), path.join(c.ROOT, 'scripts', 'lib', 'qa-fixture.js')).split(path.sep).join('/');
