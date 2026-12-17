@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { isWindows, isMac } = require('./common');
+const { ROOT, isWindows, isMac } = require('./common');
 
 const EXE = isWindows ? '.exe' : '';
 
@@ -33,7 +33,34 @@ function tool(sub, name) {
   return onPath(name);
 }
 
-const adbPath = () => tool('platform-tools', 'adb');
+// A wired or Wi-Fi phone only needs adb, not Android Studio. Ladybird keeps its
+// own copy here when the computer has none (this computer only, git-ignored).
+const OWN_TOOLS = path.join(ROOT, '.qa', 'tools');
+const ownAdb = () => {
+  const p = path.join(OWN_TOOLS, 'platform-tools', 'adb' + EXE);
+  return fs.existsSync(p) ? p : '';
+};
+const adbPath = () => tool('platform-tools', 'adb') || ownAdb();
+
+// Downloads Google's "platform-tools" (about 15 MB). Returns '' or what went wrong.
+async function installAdb() {
+  const sys = isWindows ? 'windows' : isMac ? 'darwin' : 'linux';
+  const zip = path.join(OWN_TOOLS, 'platform-tools.zip');
+  try {
+    fs.mkdirSync(OWN_TOOLS, { recursive: true });
+    const res = await fetch(`https://dl.google.com/android/repository/platform-tools-latest-${sys}.zip`, { signal: AbortSignal.timeout(180000) });
+    if (!res.ok) return `Google's download page answered ${res.status}`;
+    fs.writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+    // Windows 10+ and macOS can unzip with tar; Linux needs unzip.
+    const r = sys === 'linux' ? spawnSync('unzip', ['-oq', zip, '-d', OWN_TOOLS]) : spawnSync('tar', ['-xf', zip, '-C', OWN_TOOLS], { windowsHide: true });
+    if (r.status !== 0) return 'the download could not be unpacked';
+    return ownAdb() ? '' : 'the download was incomplete';
+  } catch (e) {
+    return /timeout|abort/i.test(`${e.name} ${e.message}`) ? 'the download took too long' : 'the download did not work';
+  } finally {
+    fs.rmSync(zip, { force: true });
+  }
+}
 const emulatorPath = () => tool('emulator', 'emulator');
 
 function aaptPath() {
@@ -163,6 +190,22 @@ function isInstalled(serial, appId) {
   return installedPackages(serial).has(appId);
 }
 
+// The app on the screen right now: { appId, version, store } or null (home screen, system app).
+function openApp(serial) {
+  const r = adb(['-s', serial, 'shell', 'dumpsys', 'activity', 'activities'], { timeout: 20000 });
+  const m = r.out.match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)\b[^\n]*?\s([A-Za-z][\w.]+)\/[\w.$]+/);
+  if (!m) return null;
+  // Only apps somebody installed, never the launcher, Settings or other system apps.
+  const own = adb(['-s', serial, 'shell', 'pm', 'list', 'packages', '-3']).out.split(/\r?\n/).map((l) => l.replace(/^package:/, '').trim());
+  return own.includes(m[1]) ? appInfo(serial, m[1]) : null;
+}
+
+function appInfo(serial, appId) {
+  const v = adb(['-s', serial, 'shell', 'dumpsys', 'package', appId], { timeout: 20000 }).out.match(/versionName=(\S+)/);
+  const from = adb(['-s', serial, 'shell', 'pm', 'list', 'packages', '-i', appId]).out.split(/\r?\n/).find((l) => l.startsWith(`package:${appId} `)) || '';
+  return { appId, version: v ? v[1] : '', store: /installer=com\.android\.vending/.test(from) };
+}
+
 function installApk(serial, file) {
   // -r replace an older copy, -t allow debug/test builds, -d allow going back a version
   return adb(['-s', serial, 'install', '-r', '-t', '-d', file], { timeout: 300000 });
@@ -182,7 +225,10 @@ function screenshot(serial, file) {
 
 module.exports = {
   sdkRoot,
+  openApp,
+  appInfo,
   adbPath,
+  installAdb,
   emulatorPath,
   aaptPath,
   adb,

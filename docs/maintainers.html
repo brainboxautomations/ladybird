@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For maintainers · Ladybird, a guide for QA testers</title>
-<meta name="description" content="How Ladybird is built: rules, commands, checkers, hooks, helper scripts and folders.">
+<title>For maintainers · Ladybird</title>
+<meta name="description" content="How the Ladybird plugin is built and how to publish a new version.">
 <meta name="theme-color" content="#9fcfcb">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,7 @@
   <circle cx="102" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="104" cy="61" r="4.2" fill="#111"/><circle cx="105.5" cy="59" r="1.4" fill="#fff"/>
   <circle cx="138" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="136" cy="61" r="4.2" fill="#111"/><circle cx="137.5" cy="59" r="1.4" fill="#fff"/>
 </svg></span></a>
-    <p class="tagline">A guide for QA testers</p>
+    <p class="tagline">Test any app by talking to Claude</p>
   </header>
   <div class="navbar">
     <div class="rules"></div>
@@ -52,10 +52,10 @@
     </div>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="index.html">Home</a>
-      <a href="get-started.html">Get started</a>
-      <a href="run-a-test.html">Run a test</a>
-      <a href="phones.html">Phones</a>
-      <a href="daily-use.html">Daily use</a>
+      <a href="get-started.html">Install</a>
+      <a href="phones.html">Your phone</a>
+      <a href="run-a-test.html">What to ask</a>
+      <a href="daily-use.html">The report</a>
       <a href="safety.html">Safety</a>
       <a href="help.html">Help</a>
       <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
@@ -73,85 +73,28 @@
 </header>
 
 <section id="blocks">
-  <div class="sec-title"><h2>Building blocks</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
-  <div class="tbl"><table>
-    <tbody>
-      <tr><td>Rules &amp; tone</td><td><code>CLAUDE.md</code>: what Claude must and must never do.</td></tr>
-      <tr><td>Commands</td><td><code>.claude/skills/*/SKILL.md</code>: qa, qa-setup, qa-devices, qa-status, qa-exit, qa-report. Guided testing: <code>.claude/skills/qa/guided-testing.md</code>.</td></tr>
-      <tr><td>Checkers</td><td><code>.claude/agents/</code>: code-auditor, coverage-analyst, web-tester, mobile-tester.</td></tr>
-      <tr><td>Hooks</td><td><code>prod-guard.js</code> (production + phone safety), <code>app-guard.js</code> (projects read-only, secrets hidden), <code>session-start.js</code> / <code>session-end.js</code> (leftovers, stop all).</td></tr>
-      <tr><td>Network guard</td><td><code>scripts/lib/net-guard.js</code> blocks POST/PUT/PATCH/DELETE to production inside the test browser and generated tests. It fails closed.</td></tr>
-      <tr><td>Phone safety</td><td><code>scripts/lib/flow-guard.js</code> checks Maestro flows on production; risky button words live in <code>scripts/lib/risky.js</code>.</td></tr>
-      <tr><td>Tools</td><td>Playwright MCP (browser) and Maestro MCP (phones), configured in <code>.mcp.json</code>.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<section id="scripts">
-  <div class="sec-title"><h2>Helper scripts</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">Plain Node, one dependency (<code>yaml</code>), identical on Windows and macOS.</p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>Script</th><th>Does</th></tr></thead>
-    <tbody>
-      <tr><td><code>platform.js</code></td><td>What this computer can test</td></tr>
-      <tr><td><code>setup-check.js</code></td><td>The <code>/qa-setup</code> checklist (<code>--fix</code>)</td></tr>
-      <tr><td><code>devices.js</code></td><td>The QA's phones, cable wait, Wi‑Fi pairing</td></tr>
-      <tr><td><code>project.js</code></td><td>Projects: list, show, add, add-site (website address only), add-app, set, confirm, update</td></tr>
-      <tr><td><code>github.js</code></td><td>GitHub sign-in for private projects: status, login (browser + one-time code), wait, cancel, check. Used only for Ladybird's own downloads; the QA's Git settings are not changed.</td></tr>
-      <tr><td><code>env.js</code></td><td>Secrets: check, set, defaults, keys (never prints values)</td></tr>
-      <tr><td><code>install.js</code> · <code>start.js</code> · <code>stop.js</code> · <code>status.js</code></td><td>Install, start (registered before returning), stop whole process trees, list what's running</td></tr>
-      <tr><td><code>run.js</code></td><td>Results folders, set-url, set-device, confirm-prod (<code>--full</code> for full testing)</td></tr>
-      <tr><td><code>run-tests.js</code> · <code>run-flows.js</code></td><td>Run generated website tests / phone flows</td></tr>
-      <tr><td><code>android.js</code> · <code>ios.js</code></td><td>Phones, virtual phones, simulators, builds, install, launch, screenshot</td></tr>
-      <tr><td><code>manual.js</code></td><td>Guided testing screenshot inbox</td></tr>
-      <tr><td><code>report.js</code> · <code>open.js</code></td><td>findings.json → CSV, report.html, dashboard; open files</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<section id="folders">
-  <div class="sec-title"><h2>Folders</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
-<div class="tree">ladybird/
-├─ CLAUDE.md, README.md, projects.yaml   <span class="k">rules, guide, every project</span>
-├─ .mcp.json                             <span class="k">browser + phone tools</span>
-├─ .claude/  skills/  agents/  hooks/
-├─ scripts/                              <span class="k">Node helpers (+ lib/)</span>
-├─ .qa/                                  <span class="k">running.json, devices.json, logs (ignored)</span>
-├─ docs/                                 <span class="k">this guide: one .html per page + assets/</span>
-└─ workspace/&lt;project&gt;/                  <span class="k">ignored by Git</span>
-   ├─ app/                               <span class="k">the project's code, READ-ONLY</span>
-   ├─ .env.qa                            <span class="k">its secrets</span>
-   ├─ builds/                            <span class="k">APK / simulator builds</span>
-   └─ results/&lt;date&gt;_&lt;env&gt;/
-      ├─ run.json  findings.json  findings.csv  report.html
-      ├─ parts/  notes/  screenshots/  tests/  inbox/</div>
-  <h3 id="finding">A finding</h3>
-<div class="cmd block">{
-  "project": "shop", "environment": "staging", "platform": "web",
-  "severity": "high", "category": "functional",
-  "file_or_url": "https://staging.shop.example/cart", "line": null,
-  "issue": "Checkout button does nothing with a discount code",
-  "steps": ["Add an item", "Apply SAVE10", "Press Checkout"],
-  "expected": "The payment page opens", "actual": "Nothing happens",
-  "suggested_fix": "…", "screenshot": "screenshots/checkout.png",
-  "found_by": "web-tester"
-}</div>
+  <div class="sec-title"><h2>Building blocks</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">The zip on the Install page is the whole plugin. Unzip it to read it.</p></div>
+  <div class="tbl"><table><tbody><tr><td>Plugin details</td><td><code>.claude-plugin/plugin.json</code> and <code>marketplace.json</code></td></tr><tr><td>Skills (the brain)</td><td><code>skills/*/SKILL.md</code>: plain text that tells Claude how to work</td></tr><tr><td>Second opinion</td><td><code>agents/skeptic.md</code></td></tr><tr><td>Phone server (hands and eyes)</td><td><code>server/</code>: a local MCP server in plain Node, no packages to install</td></tr><tr><td>Android</td><td><code>server/android.js</code>: Google's <code>adb</code>, the one already on the computer or a private copy</td></tr><tr><td>iPhone</td><td><code>server/iphone.js</code>: starts <a href="https://mirroir.dev">mirroir-mcp</a> (Apache-2.0, fixed version) with limited permissions</td></tr><tr><td>Safety</td><td><code>server/safety.js</code>: words that are blocked. Checked on the screen again before every tap</td></tr><tr><td>Report</td><td><code>server/report.js</code>: one HTML file with everything inside</td></tr></tbody></table></div>
 </section>
 
 <section id="publishing">
-  <div class="sec-title"><h2>This guide</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
-  <p>The guide is a small static site in <code>docs/</code>: one HTML file per page, sharing <code>assets/site.css</code>, <code>assets/site.js</code> and the search list in <code>assets/search-index.js</code>. There's no build step and nothing is loaded from other websites: the fonts (Oswald, Work Sans, Space Mono, Fraunces; SIL Open Font License) are in <code>assets/fonts/</code>, and the Apple, Android, GitHub and Windows logos come from Simple Icons (CC0) and are trademarks of their owners.</p>
-  <p>When you change a page's text, also update the matching entry in <code>assets/search-index.js</code> so search finds it. When you add a page, add it to the menu in every page's header.</p>
-  <h3 id="publish">Publishing it</h3>
-  <p>On GitHub: <b>Settings → Pages → Build and deployment → Deploy from a branch</b>, choose the main branch and the <code>/docs</code> folder, then Save.</p>
+  <div class="sec-title"><h2>Publish a new version</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <ol class="steps"><li><b>Check it</b>In the plugin's project: <code>npm test</code>, then try it on a real phone.</li><li><b>Raise the version</b>In <code>.claude-plugin/plugin.json</code> and <code>package.json</code>.</li><li><b>Commit, then make the zip</b><code>npm run zip</code> writes <code>ladybird.zip</code> from the last commit. Put it in <code>docs/download/</code>.</li><li><b>Update this guide</b>The pages are plain HTML in <code>docs/</code>. Change the matching entry in <code>assets/search-index.js</code> too, so search finds it.</li></ol>
+</section>
+
+<section id="old">
+  <div class="sec-title"><h2>The first Ladybird</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <p>The earlier version (a folder with <code>/qa</code> commands, simulators and code checks) is still in this repository. How to use it is in <code>OLD-VERSION.md</code>.</p>
+  <p>Fonts: Oswald, Work Sans, Space Mono and Fraunces (SIL Open Font License). Logos: Simple Icons (CC0), trademarks of their owners.</p>
 </section>
 <div class="pagenav"><a class="btn" href="help.html"><span class="arr">←</span> Help</a></div>
   </main>
-  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <div class="ribbon" role="note"><small>On a live app, Ladybird only looks</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
   <footer class="foot">
     <div class="fcols">
-      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
-      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
-      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Start</h4><a href="get-started.html#install">Install Ladybird</a><a href="get-started.html#first">Your first test</a><a href="phones.html">Connect your phone</a></div>
+      <div><h4>Use it</h4><a href="run-a-test.html">What to ask</a><a href="run-a-test.html#compare">Compare with another app</a><a href="daily-use.html">The report</a><a href="sample-report.html">See a sample report</a></div>
+      <div><h4>Good to know</h4><a href="safety.html">Safety</a><a href="help.html">Help</a><a href="help.html#faq">Questions</a></div>
       <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
   <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
   <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
@@ -159,7 +102,7 @@
   <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
 </svg></span></div></div>
     </div>
-    <div class="fbar">Ladybird · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+    <div class="fbar">Ladybird · made by Asfand Yar Khan (<a href="https://github.com/yarkhan706">@yarkhan706</a>) · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
   </footer>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">

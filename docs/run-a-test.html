@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run a test · Ladybird, a guide for QA testers</title>
-<meta name="description" content="Running a test with /qa: adding a project, shortcuts, and local, staging or production.">
+<title>What to ask · Ladybird</title>
+<meta name="description" content="Sentences you can say to Ladybird, and what each of its skills does.">
 <meta name="theme-color" content="#9fcfcb">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,7 @@
   <circle cx="102" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="104" cy="61" r="4.2" fill="#111"/><circle cx="105.5" cy="59" r="1.4" fill="#fff"/>
   <circle cx="138" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="136" cy="61" r="4.2" fill="#111"/><circle cx="137.5" cy="59" r="1.4" fill="#fff"/>
 </svg></span></a>
-    <p class="tagline">A guide for QA testers</p>
+    <p class="tagline">Test any app by talking to Claude</p>
   </header>
   <div class="navbar">
     <div class="rules"></div>
@@ -52,10 +52,10 @@
     </div>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="index.html">Home</a>
-      <a href="get-started.html">Get started</a>
-      <a href="run-a-test.html" aria-current="page">Run a test</a>
-      <a href="phones.html">Phones</a>
-      <a href="daily-use.html">Daily use</a>
+      <a href="get-started.html">Install</a>
+      <a href="phones.html">Your phone</a>
+      <a href="run-a-test.html" aria-current="page">What to ask</a>
+      <a href="daily-use.html">The report</a>
       <a href="safety.html">Safety</a>
       <a href="help.html">Help</a>
       <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
@@ -64,77 +64,60 @@
   </div>
   <main id="content" class="wrap">
 <header class="hero small">
-  <div><div class="crumbs"><a href="index.html">Home</a> / Run a test</div><h1>Run a test</h1><p>Type <b style="color:#f6c94c">/qa</b> and click on the answers. Each question only shows options that work for you.</p></div>
-  <div class="art wiggle" aria-hidden="true"><svg style="right:60px;top:0;width:190px" class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
+  <div><div class="crumbs"><a href="index.html">Home</a> / What to ask</div><h1>What to ask</h1><p>There are no commands to learn. Say it in your own words, and Claude picks what to do.</p></div>
+  <div class="art wiggle" aria-hidden="true"><svg style="right:70px;top:0;width:170px" class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
   <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
   <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
   <circle cx="82" cy="82" r="66" fill="#111"/><circle cx="82" cy="82" r="58" fill="#f6c94c"/><circle cx="82" cy="82" r="46" fill="#cfe9e6" stroke="#111" stroke-width="5"/>
   <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
-</svg><svg style="right:10px;top:150px;width:46px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:240px;top:10px;width:36px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f3ebda" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+</svg><svg style="right:20px;top:10px;width:46px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:250px;top:140px;width:38px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
 </header>
 
-<section id="run">
-  <div class="sec-title"><h2>Running a test</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
-  <ol class="steps">
-    <li><b>Which project?</b>Pick one, or choose <i>Add a new project</i> and paste <b>the website's address</b> (easiest), or its GitHub/GitLab address if you have code access. For an app without code (just a build file or a store app), choose <i>A phone app</i>. Without code Claude can't run the site on your computer or read its code, but it tests everything a visitor can.</li>
-    <li><b>Where?</b>On this computer (local), staging, or production (look only, or full testing with a test account). <a href="#where">What's the difference?</a></li>
-    <li><b>What?</b>Any mix of: click through the website, tap through the Android or iPhone app, read the code for bugs, run the project's own automated tests.</li>
-    <li><b>How deep?</b><b>Full audit</b> (20–40 min), <b>quick smoke test</b> (about 5 min: does it load, do the main pages/screens work), or <b>code review only</b>.</li>
-  </ol>
-  <p>While it works you see short updates like <i>Installing… Starting the app… Testing login… Done.</i> At the end Claude tells you how many issues it found, the top ones, and where the report is.</p>
-
-  <h3 id="new">Adding a new project</h3>
-  <div class="grid">
-    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg></div><h3 id="a-website-address">A website address</h3><p>Easiest, no GitHub needed. Claude checks the site opens and asks if it's the live site or a test copy. It can click through it, take screenshots and check links, errors and layout.</p></div>
-    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></div><h3 id="a-code-address">A code address</h3><p>If you have access to the code on GitHub or GitLab. Claude also reads the code and can run the website on your computer. Private GitHub projects: Claude opens the sign-in page for you.</p></div>
-    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></g></svg></div><h3 id="a-phone-app">A phone app</h3><p>No code needed: a build file from the developers, or the app from the store.</p></div>
-  </div>
-  <p>The first time, Claude works out what kind of project it is and checks with you in plain words (for example “It's a Next.js website. Is that right?”). It asks for the staging and production addresses and where test accounts come from.</p>
-  <div class="note safe">If the project needs secret settings (API keys and similar), Claude asks for them <b>one at a time</b>. Get them from the project's developers. They're saved on your computer only, and Claude replies just “Saved.” without ever showing them again.</div>
-
-  <h3 id="shortcuts">Shortcuts for later</h3>
-  <div class="cmd">/qa shop --env staging --quick   <span class="c"># quick check of "shop" on staging</span></div>
-  <div class="cmd">/qa shop --only code              <span class="c"># just read the code</span></div>
-  <div class="cmd">/qa shop --only android,e2e       <span class="c"># the Android app and the website</span></div>
-  <div class="cmd">/qa shop --keep                   <span class="c"># leave the app running afterwards</span></div>
-  <div class="tbl"><table>
-    <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><code>--env local|staging|prod</code></td><td>Where to test</td></tr>
-      <tr><td><code>--only …</code></td><td><code>e2e</code> website · <code>android</code> · <code>ios</code> (simulator) · <code>ios-guided</code> / <code>android-guided</code> (your own phone) · <code>code</code> · <code>coverage</code>. Combine with commas.</td></tr>
-      <tr><td><code>--quick</code></td><td>Quick smoke test</td></tr>
-      <tr><td><code>--keep</code></td><td>Don't stop the app at the end (type <code>/qa-exit</code> when done)</td></tr>
-    </tbody>
-  </table></div>
+<section id="say">
+  <div class="sec-title"><h2>Try one of these</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table><thead><tr><th>Say this</th><th>You get</th></tr></thead><tbody><tr><td>“Test my app, my phone is connected.”</td><td>The full test: does it work, is it easy, how do others do it</td></tr><tr><td>“Test only the sign-up.”</td><td>The same, for one part</td></tr><tr><td>“Is our checkout too complicated?”</td><td>Where people get stuck, and what to take out</td></tr><tr><td>“Find bugs.”</td><td>Only what's broken, with steps</td></tr><tr><td>“What do people complain about in apps like ours?”</td><td>What real reviews say, with links</td></tr><tr><td>“Compare it with this other app on my phone.”</td><td>The same task in both, side by side</td></tr><tr><td>“My developer says it's fixed. Is it?”</td><td>The same steps again, and an honest yes or no</td></tr></tbody></table></div>
+  <div class="note tip"><b>Better answers:</b> say who the app is for and what you have to decide. “It's for busy parents. Can we launch on Friday?” beats “test it”.</div>
 </section>
 
-<section id="where">
-  <div class="sec-title"><h2>Local, staging, production</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
-  <div class="grid">
-    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></g></svg></div><h3 id="local">Local</h3><p>Claude runs the website on your computer. Best for code checks and tests. Websites with code only.</p></div>
-    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2h12.4a1.5 1.5 0 001.3-2L14 9V3M7 15h10"/></g></svg></div><h3 id="staging">Staging</h3><p>The test copy developers share. Not used by real customers, so everything can be tried: forms, log in, checkout.</p></div>
-    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></g></svg></div><h3 id="production-look-only-by-default">Production <span class="pill">look-only by default</span></h3><p>The live site/app real customers use. By default Claude only looks: pages, links, layout, errors. With a test account you can choose full testing. It never buys or pays.</p></div>
-  </div>
-  <div class="note no">On production, actions that could change real data are <b>blocked</b> by default: both in the chat and inside the test browser itself. If something needs checking there, Claude suggests doing it on staging.</div>
-  <h3 id="full-testing">Full testing on production (with a test account)</h3>
-  <p>Like Apple's App Review, Claude can test the live app for real if you give it a <b>dedicated test account</b>. When you pick production, Claude asks <b>“Look only, or full testing with a test account?”</b> If you choose full testing:</p>
-  <ol class="steps">
-    <li><b>Give the account</b>Claude asks for the email (or username), then the password, one at a time, and replies only “Saved.” It also asks about any extra sign-in step, like a code or 2-step login.</li>
-    <li><b>Paid features</b>Claude asks whether the app has a subscription. If it does, give an account that is <b>already subscribed</b>, so paid parts can be tested without buying anything.</li>
-    <li><b>Confirm</b>Claude logs in, fills forms, posts, changes settings and deletes what the test account made.</li>
-  </ol>
-  <div class="note no"><b>Never, even in full testing:</b> buying, paying, subscribing, upgrading, starting a trial or typing card details. These stay blocked. Full testing ends after 8 hours, when you type <code>/qa-exit</code>, or when you close the session.</div>
-  <div class="note warn">Full testing changes real data on the live system. Use a test account made for testing, never a real customer's account.</div>
-  <p>For phone apps, <b>staging</b> means a test build from the developers, and <b>production</b> means the real app from the store. Before any phone test on production, Claude asks you to confirm (look only, or full testing with a test account).</p>
+<section id="questions">
+  <div class="sec-title"><h2>What Claude asks you</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <p><b>“Is this a test version, or the one real customers use?”</b> In a test version Claude tries everything except paying. In the live app it only looks around.</p>
+  <p><b>“Who is it for?”</b> Only if it can't tell. It remembers the answer.</p>
 </section>
-<div class="pagenav"><a class="btn" href="get-started.html"><span class="arr">←</span> Get started</a><a class="btn coral" href="phones.html">Phones <span class="arr">→</span></a></div>
+
+<section id="compare">
+  <div class="sec-title"><h2>Compare with another app</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <ol class="steps"><li><b>Test your own app first</b>Claude then offers to compare.</li><li><b>Install the other app</b>From the store. Best without logging in, so nothing private is on the screen.</li><li><b>Open it and tell Claude</b>It does the same task there and only looks around.</li></ol>
+</section>
+
+<section id="skills">
+  <div class="sec-title"><h2>What Ladybird can do</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">These are its skills. Claude chooses, so you don't need to remember the names.</p></div>
+  <div class="grid">
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></g></svg></div><h3 id="understand">Understand</h3><p>Learns who your app is for and what they want, and remembers it.</p></div>
+    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></g></svg></div><h3 id="user">User</h3><p>Uses the app as different people with a real goal.</p></div>
+    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8v12M9 6l-2-2M15 6l2-2M7 12H3M21 12h-4M7 17l-3 2M17 17l3 2M9.5 8.5a2.5 2.5 0 015 0"/></g></svg></div><h3 id="bugs">Bugs</h3><p>Tries to break it, and looks for the cause.</p></div>
+    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></svg></div><h3 id="design">Design</h3><p>Checks if it's easy, using known standards.</p></div>
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></g></svg></div><h3 id="reviews">Reviews</h3><p>Learns from what real users say about similar apps.</p></div>
+    <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></g></svg></div><h3 id="market">Market</h3><p>Finds out how similar apps do the same thing.</p></div>
+    <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></g></svg></div><h3 id="compare">Compare</h3><p>Tries another app on your phone, side by side.</p></div>
+    <div class="card c3"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></svg></div><h3 id="challenge">Challenge</h3><p>A second Claude argues against every finding, so weak ones are dropped.</p></div>
+    <div class="card c1"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></g></svg></div><h3 id="verdict">Verdict</h3><p>Says what to fix first and makes the report.</p></div>
+  </div>
+  <p>Two more work behind the scenes: <b>Test</b> picks the right skills, and <b>Connect</b> helps with your phone.</p>
+</section>
+
+<section id="websites">
+  <div class="sec-title"><h2>Websites</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <p>Claude can look at a website too, if it has a browser to use (its own, or the Claude in Chrome extension). Say “test this website” and give the address. Ladybird is made for phones first, so this part is simpler, and its phone safety limits don't work in a browser. Use a test version of the site.</p>
+</section>
+<div class="pagenav"><a class="btn" href="phones.html"><span class="arr">←</span> Your phone</a><a class="btn coral" href="daily-use.html">The report <span class="arr">→</span></a></div>
   </main>
-  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <div class="ribbon" role="note"><small>On a live app, Ladybird only looks</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
   <footer class="foot">
     <div class="fcols">
-      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
-      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
-      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Start</h4><a href="get-started.html#install">Install Ladybird</a><a href="get-started.html#first">Your first test</a><a href="phones.html">Connect your phone</a></div>
+      <div><h4>Use it</h4><a href="run-a-test.html">What to ask</a><a href="run-a-test.html#compare">Compare with another app</a><a href="daily-use.html">The report</a><a href="sample-report.html">See a sample report</a></div>
+      <div><h4>Good to know</h4><a href="safety.html">Safety</a><a href="help.html">Help</a><a href="help.html#faq">Questions</a></div>
       <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
   <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
   <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
@@ -142,7 +125,7 @@
   <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
 </svg></span></div></div>
     </div>
-    <div class="fbar">Ladybird · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+    <div class="fbar">Ladybird · made by Asfand Yar Khan (<a href="https://github.com/yarkhan706">@yarkhan706</a>) · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
   </footer>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">

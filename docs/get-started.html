@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get started · Ladybird, a guide for QA testers</title>
-<meta name="description" content="One-time setup for Ladybird on Mac or Windows, and connecting your phones.">
+<title>Install · Ladybird</title>
+<meta name="description" content="How to install Ladybird in the Claude desktop app on Mac or Windows, without a terminal.">
 <meta name="theme-color" content="#9fcfcb">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/oswald-normal-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,7 @@
   <circle cx="102" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="104" cy="61" r="4.2" fill="#111"/><circle cx="105.5" cy="59" r="1.4" fill="#fff"/>
   <circle cx="138" cy="59" r="9" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="136" cy="61" r="4.2" fill="#111"/><circle cx="137.5" cy="59" r="1.4" fill="#fff"/>
 </svg></span></a>
-    <p class="tagline">A guide for QA testers</p>
+    <p class="tagline">Test any app by talking to Claude</p>
   </header>
   <div class="navbar">
     <div class="rules"></div>
@@ -52,10 +52,10 @@
     </div>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="index.html">Home</a>
-      <a href="get-started.html" aria-current="page">Get started</a>
-      <a href="run-a-test.html">Run a test</a>
-      <a href="phones.html">Phones</a>
-      <a href="daily-use.html">Daily use</a>
+      <a href="get-started.html" aria-current="page">Install</a>
+      <a href="phones.html">Your phone</a>
+      <a href="run-a-test.html">What to ask</a>
+      <a href="daily-use.html">The report</a>
       <a href="safety.html">Safety</a>
       <a href="help.html">Help</a>
       <button class="search-btn" type="button" data-search><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg>Search <kbd>/</kbd></button>
@@ -64,7 +64,7 @@
   </div>
   <main id="content" class="wrap">
 <header class="hero small">
-  <div><div class="crumbs"><a href="index.html">Home</a> / Get started</div><h1>Get set up</h1><p>About 15 minutes for websites. Phone testing is optional and adds a bit more.</p></div>
+  <div><div class="crumbs"><a href="index.html">Home</a> / Install</div><h1>Install Ladybird</h1><p>Download one file, add it to Claude, done. You don't need the terminal, and you do it only once.</p></div>
   <div class="art wiggle" aria-hidden="true"><svg style="right:70px;top:0;width:118px" class="g g-phone " viewBox="0 0 124 214" aria-hidden="true">
   <rect x="6" y="6" width="112" height="202" rx="22" fill="#f6c94c" stroke="#111" stroke-width="7"/>
   <rect x="18" y="26" width="88" height="152" rx="8" fill="#fbf6ea" stroke="#111" stroke-width="5"/>
@@ -75,102 +75,45 @@
 </svg><svg style="right:10px;top:10px;width:52px" class="g twinkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#f6c94c" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg><svg style="right:200px;top:150px;width:40px" class="g twinkle d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#e8664a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
 </header>
 
-<section id="setup">
-  <div class="sec-title"><h2>One-time setup</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+<section id="install">
+  <div class="sec-title"><h2>Install it</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
   <div class="tabs" data-os-tabs>
     <div role="tablist" aria-label="Your computer">
       <button role="tab" aria-selected="true" aria-controls="os-mac" id="t-mac"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Mac</button>
       <button role="tab" aria-selected="false" aria-controls="os-win" id="t-win" tabindex="-1"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></svg>Windows</button>
     </div>
-    <div role="tabpanel" id="os-mac" aria-labelledby="t-mac">
-      <ol class="steps">
-        <li><b>Install the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in.</li>
-        <li><b>Install Node.js</b>From <a href="https://nodejs.org">nodejs.org</a>, download the <b>LTS</b> version and install it with the default options. It runs Ladybird's helpers.</li>
-        <li><b>Install Git</b>Open the <b>Terminal</b> app, type this and press Enter, then follow the pop-up:<div class="cmd">xcode-select --install</div></li>
-        <li><b>Get the Ladybird folder</b>On <a href="https://github.com/brainboxautomations/ladybird">github.com/brainboxautomations/ladybird</a> click <b>Code → Download ZIP</b> and unzip it, for example into Documents. It unzips as <code>ladybird-main</code>; you can rename it to <code>ladybird</code> or leave it.</li>
-        <li><b>Open it in Claude</b>In the Claude app go to <b>Code</b> and choose the <code>ladybird</code> folder.</li>
-        <li><b>Type <code>/qa-setup</code></b>Claude checks everything and shows ✅ ready / ❌ missing, with exactly what to do. It can install the helpers and the test browser for you.</li>
-      </ol>
-    </div>
-    <div role="tabpanel" id="os-win" aria-labelledby="t-win" hidden>
-      <ol class="steps">
-        <li><b>Install the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in.</li>
-        <li><b>Install Node.js</b>From <a href="https://nodejs.org">nodejs.org</a>, download the <b>LTS</b> version and install it with the default options.</li>
-        <li><b>Install Git</b>From <a href="https://git-scm.com/download/win">git-scm.com/download/win</a>. Keep all the default options.</li>
-        <li><b>Get the Ladybird folder</b>On <a href="https://github.com/brainboxautomations/ladybird">github.com/brainboxautomations/ladybird</a> click <b>Code → Download ZIP</b> and unzip it, for example into Documents. It unzips as <code>ladybird-main</code>; you can rename it to <code>ladybird</code> or leave it.</li>
-        <li><b>Open it in Claude</b>In the Claude app go to <b>Code</b> and choose the <code>ladybird</code> folder.</li>
-        <li><b>Type <code>/qa-setup</code></b>Claude checks everything and shows ✅ ready / ❌ missing, with exactly what to do. It can install the helpers and the test browser for you.</li>
-      </ol>
-    </div>
+    <div role="tabpanel" id="os-mac" aria-labelledby="t-mac"><ol class="steps"><li><b>Get the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in. Have it already? Good.</li><li><b>Install Node</b>A free tool Ladybird runs on. Get it from <a href="https://nodejs.org">nodejs.org</a>: download the <b>LTS</b> version for Mac, open it and keep all the default options.</li><li><b>Download Ladybird</b>One zip file. <b>Don't unzip it.</b><br><a class="btn coral" href="download/ladybird.zip" download>Download Ladybird <span class="arr">↓</span></a><br><small>Safari may unzip it by itself. If you get a folder instead of a zip, right-click the folder and choose <b>Compress</b>.</small></li><li><b>Add it to Claude</b>In Claude, click <b>Plugins</b> on the left, then <b>Add → Upload plugin</b>, and choose the zip.</li><li><b>Restart Claude</b>Press <b>Cmd + Q</b> and open it again.</li></ol></div>
+    <div role="tabpanel" id="os-win" aria-labelledby="t-win" hidden><ol class="steps"><li><b>Get the Claude desktop app</b>Download it from <a href="https://claude.ai/download">claude.ai/download</a> and sign in. Have it already? Good.</li><li><b>Install Node</b>A free tool Ladybird runs on. Get it from <a href="https://nodejs.org">nodejs.org</a>: download the <b>LTS</b> version for Windows, open it and keep all the default options.</li><li><b>Download Ladybird</b>One zip file. <b>Don't unzip it.</b><br><a class="btn coral" href="download/ladybird.zip" download>Download Ladybird <span class="arr">↓</span></a></li><li><b>Add it to Claude</b>In Claude, click <b>Plugins</b> on the left, then <b>Add → Upload plugin</b>, and choose the zip.</li><li><b>Restart Claude</b>Close it completely (also the small Claude icon near the clock: right-click → <b>Quit</b>) and open it again.</li></ol></div>
   </div>
-  <div class="note tip">Claude may ask permission before running a command. For Ladybird's own helpers that's safe: choose <b>Allow</b>.</div>
-  <div class="note safe"><b>No GitHub access? No problem.</b> To test a website you only need its address: paste it and Claude clicks through it like a visitor.</div>
-  <div class="note warn"><b><svg class="inline-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Private GitHub projects:</b> if you do have access, Claude opens GitHub's sign-in page for you. Paste the one-time code shown in the chat (it's already copied), press <i>Continue</i>, then <i>Authorize GitHub CLI</i>. No password is typed in the chat. If your account can't see the project, ask a developer to add you with <b>Read</b> access.</div>
-
-  <h3 id="optional-android">Optional: Android apps</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Install</th><th>How</th></tr></thead>
-    <tbody>
-      <tr><td>Android Studio</td><td>From <a href="https://developer.android.com/studio">developer.android.com/studio</a>. Open it once and let it finish setting up. For virtual phones: <b>Device Manager → +</b> → pick a phone (e.g. Pixel) → Next → Finish.</td></tr>
-      <tr><td>Maestro (taps through apps)</td><td><b>Mac:</b> in Terminal run <code>curl -fsSL "https://get.maestro.mobile.dev" | bash</code>. <b>Windows:</b> follow <a href="https://docs.maestro.dev">docs.maestro.dev</a>.</td></tr>
-      <tr><td>Java 17+</td><td>Usually already there. If <code>/qa-setup</code> says it's missing, install “Temurin 17 LTS” from <a href="https://adoptium.net">adoptium.net</a>.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3 id="optional-iphone">Optional: iPhone apps on a simulator <span class="pill mac"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Mac</span></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Install</th><th>How</th></tr></thead>
-    <tbody>
-      <tr><td>Xcode</td><td>From the Mac App Store. It's large, so allow an hour. Open it once, agree to the license, and when it offers iOS, click <b>Get</b>.</td></tr>
-      <tr><td>Maestro</td><td>Same as for Android above.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Then type <code>/qa-setup</code> again. Guided testing on your own iPhone needs <b>no setup at all</b>.</p>
+  <div class="note tip"><b>Is it there?</b> Click <b>Plugins</b> again. You should see <b>Ladybird</b> under “Your plugins”. No “Upload plugin”? Use <a href="https://claude.ai/customize/plugins/yours">your plugins on claude.ai</a> with the same account, then restart the app. At work, your admin may have to allow it.</div>
 </section>
 
-<section id="devices">
-  <div class="sec-title"><h2>Your phones</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div><p class="lead">The first time you type <code>/qa</code>, Claude asks one question: <b>“Which phones do you have for testing?”</b> Your computer is detected automatically. Claude remembers the answer and only offers what you can really test. To change it later (new phone, new computer), type <code>/qa-devices</code>.</p></div>
-  <div class="tabs">
-    <div role="tablist" aria-label="Phone">
-      <button role="tab" aria-selected="true" aria-controls="ph-usb" id="t-usb"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>Android, cable</button>
-      <button role="tab" aria-selected="false" aria-controls="ph-wifi" id="t-wifi" tabindex="-1"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>Android, Wi‑Fi</button>
-      <button role="tab" aria-selected="false" aria-controls="ph-ios" id="t-ios" tabindex="-1"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>iPhone</button>
-    </div>
-    <div role="tabpanel" id="ph-usb" aria-labelledby="t-usb">
-      <ol class="steps">
-        <li><b>Turn on Developer options</b>Settings → About phone → tap <b>Build number</b> 7 times until it says “You are now a developer”. On Samsung: Settings → About phone → Software information → Build number.</li>
-        <li><b>Turn on USB debugging</b>Settings → System → Developer options → <b>USB debugging</b> (Samsung: Settings → Developer options).</li>
-        <li><b>Plug the phone in</b>Use a cable that carries data (some only charge).</li>
-        <li><b>Tap “Allow”</b>The phone asks “Allow USB debugging?”. Tick <b>Always allow from this computer</b> and tap Allow. Claude tells you when it can see your phone ✅.</li>
-      </ol>
-    </div>
-    <div role="tabpanel" id="ph-wifi" aria-labelledby="t-wifi" hidden>
-      <p>No cable needed. Works on <b>Android 11 or newer</b>.</p>
-      <ol class="steps">
-        <li><b>Turn on Developer options</b>Same as with a cable: tap <b>Build number</b> 7 times.</li>
-        <li><b>Same Wi‑Fi</b>The phone and the computer must be on the same Wi‑Fi (not a guest network).</li>
-        <li><b>Open Wireless debugging</b>Developer options → <b>Wireless debugging</b> → turn it on → tap it → <b>Pair device with pairing code</b>.</li>
-        <li><b>Type what you see into the chat</b>The “IP address &amp; Port” and the 6-digit code, e.g. <code>192.168.1.20:37123 482915</code>. Claude pairs and connects. It never repeats your code back.</li>
-      </ol>
-      <div class="note tip">Wireless debugging switches off when the phone restarts or changes Wi‑Fi. Then you just pair again, which takes a minute.</div>
-    </div>
-    <div role="tabpanel" id="ph-ios" aria-labelledby="t-ios" hidden>
-      <p>A real iPhone <b>can't be controlled automatically</b> (Apple doesn't allow it without developer setup). You have two good options:</p>
-      <div class="grid">
-        <div class="card c2"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></g></svg></div><h3 id="guided-testing">Guided testing</h3><p>On any computer. Claude tells you what to tap, you say what happened and send screenshots, and Claude writes the report. <a href="phones.html#guided">How it works →</a></p></div>
-        <div class="card c4"><div class="ico"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></div><h3 id="simulator-mac">Simulator <span class="pill mac"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Mac</span></h3><p>A virtual iPhone on your Mac, fully automatic. Needs a “simulator build” from the developers. <a href="phones.html#iphone">Details →</a></p></div>
-      </div>
-    </div>
-  </div>
+<section id="first">
+  <div class="sec-title"><h2>Your first test</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <ol class="steps"><li><b>Click <code>&lt;/&gt;</code></b>At the top left of Claude. This is the side called <b>Code</b>. You don't write any code there, but it's where Claude can reach your phone.</li><li><b>Start a new session</b>Choose any folder on your computer. An empty one is fine.</li><li><b>Plug in your phone and open your app</b>First time? Claude tells you what to switch on. You can also read <a href="phones.html">Your phone</a>.</li><li><b>Say what you want</b><div class="cmd">Test my app, my phone is connected.</div></li></ol>
+  <div class="note warn">Claude may ask before it uses Ladybird. Choose <b>Allow</b>. Start with a <b>test version</b> of your app if you have one.</div>
 </section>
-<div class="pagenav"><a class="btn" href="index.html"><span class="arr">←</span> Home</a><a class="btn coral" href="run-a-test.html">Run a test <span class="arr">→</span></a></div>
+
+<section id="where">
+  <div class="sec-title"><h2>Where it works</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <div class="tbl"><table><thead><tr><th>In Claude</th><th>Sees and taps your phone</th><th>Advice from screenshots you send</th></tr></thead><tbody><tr><td>Desktop app, <b><code>&lt;/&gt;</code> side</b></td><td><span class="yes">✓ yes</span></td><td><span class="yes">✓ yes</span></td></tr><tr><td>Desktop app, normal chat</td><td><span class="no">✗ no</span></td><td><span class="yes">✓ yes</span></td></tr><tr><td>Website and phone app</td><td><span class="no">✗ no</span></td><td><span class="yes">✓ yes</span></td></tr></tbody></table></div>
+</section>
+
+<section id="update">
+  <div class="sec-title"><h2>Update or remove it</h2><div class="divider"><svg class="g " viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 38 96 39 69 60 79 93 50 73 21 93 31 60 4 39 38 38Z" fill="#3a3a3a" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div></div>
+  <p><b>Update:</b> remove the old one, download Ladybird here again and add it like the first time. Your reports and what Ladybird remembers about your apps stay.</p>
+  <p><b>Remove:</b> Plugins → Ladybird → the three dots <b>···</b> → remove it. Your reports stay in the <code>Ladybird</code> folder until you delete them.</p>
+  <details><summary>For developers: install from the terminal</summary><div>Unzip the file, then:<div class="cmd block">claude plugin marketplace add ./ladybird
+claude plugin install ladybird@yarkhan706</div></div></details>
+</section>
+<div class="pagenav"><a class="btn" href="index.html"><span class="arr">←</span> Home</a><a class="btn coral" href="phones.html">Your phone <span class="arr">→</span></a></div>
   </main>
-  <div class="ribbon" role="note"><small>Production is look-only by default</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
+  <div class="ribbon" role="note"><small>On a live app, Ladybird only looks</small><span>Full testing only with a test account you give. Buying and paying are always blocked.</span></div>
   <footer class="foot">
     <div class="fcols">
-      <div><h4>Get started</h4><a href="get-started.html#setup">One-time setup</a><a href="get-started.html#devices">Your phones</a><a href="run-a-test.html#new">Adding a project</a></div>
-      <div><h4>Testing</h4><a href="run-a-test.html">Running a test</a><a href="run-a-test.html#where">Local, staging, production</a><a href="phones.html">Android &amp; iPhone</a><a href="phones.html#guided">Guided testing</a></div>
-      <div><h4>Daily use</h4><a href="daily-use.html#report">The report</a><a href="daily-use.html#commands">Commands</a><a href="safety.html">Safety rules</a><a href="help.html">Help &amp; FAQ</a></div>
+      <div><h4>Start</h4><a href="get-started.html#install">Install Ladybird</a><a href="get-started.html#first">Your first test</a><a href="phones.html">Connect your phone</a></div>
+      <div><h4>Use it</h4><a href="run-a-test.html">What to ask</a><a href="run-a-test.html#compare">Compare with another app</a><a href="daily-use.html">The report</a><a href="sample-report.html">See a sample report</a></div>
+      <div><h4>Good to know</h4><a href="safety.html">Safety</a><a href="help.html">Help</a><a href="help.html#faq">Questions</a></div>
       <div><h4>Search</h4><p style="margin:0 0 10px;font-size:.9rem">Looking for something? Press <b style="color:#f3ebda">/</b> on any page.</p><div class="fsearch"><button type="button" data-search>Search the guide…</button><span><svg class="g g-mag " viewBox="0 0 200 200" aria-hidden="true">
   <path d="M128 128L178 178" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M128 128L178 178" stroke="#e8664a" stroke-width="20" stroke-linecap="round"/>
   <path d="M144 162l18-18M156 174l18-18" stroke="#111" stroke-width="4" stroke-linecap="round"/>
@@ -178,7 +121,7 @@
   <path d="M52 72C56 56 66 48 80 46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="92" r="4.5" fill="#fff"/>
 </svg></span></div></div>
     </div>
-    <div class="fbar">Ladybird · a guide for QA testers who'd rather test than type commands · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
+    <div class="fbar">Ladybird · made by Asfand Yar Khan (<a href="https://github.com/yarkhan706">@yarkhan706</a>) · <a href="maintainers.html">For maintainers</a><br><small>Apple, Android, GitHub and Windows logos are trademarks of their owners.</small></div>
   </footer>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the guide">

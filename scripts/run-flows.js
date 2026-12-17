@@ -31,6 +31,12 @@ let files = guard.flowFilesIn(testsDir);
 if (args.only) files = files.filter((f) => path.basename(f) === path.basename(String(args.only)));
 if (!files.length) c.fail('There are no phone flows in this run yet.', 'Ask me to write flows for the main journeys first.');
 
+// ----- An app that was already on the phone keeps its data -----
+if (run.app_source === 'installed' || (run.environment === 'prod' && run.phone_platform === 'android')) {
+  const wipes = guard.wipes({ files });
+  if (wipes.length) c.fail(`I won't run this: ${wipes[0]}.`, 'Use plain "launchApp" in the flow: the app was already on the phone, so its data stays.');
+}
+
 // ----- Production safety -----
 if (run.environment === 'prod') {
   const s = session.read() || {};

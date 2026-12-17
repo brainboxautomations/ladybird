@@ -25,7 +25,7 @@ const proc = require('./lib/proc');
 const args = c.parseArgs();
 const [action, target, extra] = args._;
 
-const NO_ADB = 'Android tools are not installed. Type /qa-setup and follow the 👉 steps for Android.';
+const NO_ADB = 'Android tools are not installed. Type /qa-setup and say "fix it": I will download them for you.';
 
 function say(text, data) {
   if (args.json) console.log(JSON.stringify(data));
@@ -295,6 +295,36 @@ function explainInstallError(out) {
       break;
     }
 
+    // Which app is open on the phone right now? (The QA opens it, nobody needs an app id.)
+    case 'open-app': {
+      const d = pickDevice();
+      const app = A.openApp(d.serial);
+      if (!app) c.fail('I can\'t see an app open on the phone.', 'Unlock the phone, open the app you want to test, leave it on the screen, then try again.');
+      say(`Open on ${label(d)}: ${app.appId}${app.version ? `, version ${app.version}` : ''}${app.store ? ', installed from the Play Store' : ''}.`, { serial: d.serial, ...app });
+      break;
+    }
+
+    // Test an app that is already on the phone. Its data is never cleared.
+    case 'use-app': {
+      if (!target || !extra) c.fail('Which app?', 'Use: node scripts/android.js use-app <run-folder> <app-id>');
+      const dir = require('./run').resolveRun(target);
+      const runFile = path.join(dir, 'run.json');
+      const run = c.readJson(runFile, {});
+      if (run.phone_platform !== 'android') c.fail('This run is not for an Android app.', 'Start an Android test from /qa first.');
+      const d = pickDevice();
+      if (!A.isInstalled(d.serial, extra)) c.fail(`${extra} is not on ${label(d)}.`, 'Open the app on the phone, then let me look again.');
+      const app = A.appInfo(d.serial, extra);
+      c.writeJson(runFile, { ...run, app_id: extra, app_source: 'installed', app_version: app.version });
+      const S = require('./lib/mobile-session');
+      const ms = S.read();
+      if (ms && ms.run === run.folder) S.update({ app_id: extra, app_source: 'installed' });
+      const P = require('./lib/projects');
+      const p = P.getProject(run.project, { required: false });
+      if (p && !(p.app_id && p.app_id.android)) P.setField(p.name, 'app_id.android', extra);
+      say(`Testing ${extra}${app.version ? ` (version ${app.version})` : ''}, already on ${label(d)}. I won't reinstall it or clear its data.`, { serial: d.serial, ...app });
+      break;
+    }
+
     case 'launch': {
       const { project, appId } = projectOrAppId(target);
       const d = pickDevice();
@@ -324,6 +354,6 @@ function explainInstallError(out) {
     }
 
     default:
-      console.log('Use: devices | avds | start-emulator [name] | builds <project> | install <project> [apk] | installed <app> | launch <app> | screenshot <file>');
+      console.log('Use: devices | avds | start-emulator [name] | builds <project> | install <project> [apk] | installed <app> | open-app | use-app <run> <app-id> | launch <app> | screenshot <file>');
   }
 })().catch((e) => c.fail(`Something went wrong: ${e.message}`, 'Try again, or run /qa-exit and start over.'));

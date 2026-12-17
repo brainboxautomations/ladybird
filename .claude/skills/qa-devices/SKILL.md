@@ -1,6 +1,6 @@
 ---
 name: qa-devices
-description: Ask the QA which phones they have (Android, iPhone) and help them connect an Android phone by cable or Wi-Fi. Saves the answers so /qa only offers what they can really test. Runs automatically on the first /qa; type /qa-devices again after getting a new phone or computer.
+description: Ask the QA which phones they have (Android, iPhone) and help them connect an Android phone by cable or Wi-Fi. Saves the answers so /qa only offers what they can really test. Runs automatically the first time /qa tests a phone app; type /qa-devices again after getting a new phone or computer.
 ---
 
 # /qa-devices: what can you test with?
@@ -20,7 +20,11 @@ websites and Android apps here. For iPhones I can guide you while you tap."
 **Which phones do you have for testing?** (multiSelect)
 - "An Android phone"
 - "An iPhone"
-- "None: use virtual phones only" (on Windows/Linux: "None: use a virtual Android phone")
+- "No phone: use a virtual one (bigger install)"
+
+Real phones are the easy way: an Android phone needs only a cable, an iPhone
+needs nothing installed. Virtual phones need Android Studio (Android) or Xcode
+(iPhone, Mac only, about an hour to install): say so before they choose one.
 
 If "An iPhone" is chosen, explain in 2–3 lines:
 - "I can't control a real iPhone myself (Apple doesn't allow it without developer
@@ -28,17 +32,23 @@ If "An iPhone" is chosen, explain in 2–3 lines:
   happened and send screenshots, and I write the report."
 - On a Mac add: "I can also test iPhone apps fully automatically on a
   **simulator** (a virtual iPhone on this Mac) if the developers give you a
-  simulator build."
+  simulator build. That needs Xcode, a large install. Want that too?"
+  → "No, guide me on my iPhone" (recommended) / "Yes, set up the simulator"
 
 Save: `node scripts/devices.js save --android-phone yes|no --iphone yes|no`
-(add `--virtual-android no` / `--iphone-simulator no` only if the QA says they
-don't want virtual phones).
+Virtual phones are off unless they chose one: then add `--virtual-android yes`
+and/or `--iphone-simulator yes` (ask which, if they picked "No phone" on a Mac).
+Use `no` to switch one off again.
 
 ## 3. Connect the Android phone (if they have one)
 Ask: **How do you want to connect it?**
 - "With a USB cable" (recommended: most reliable)
 - "Over Wi-Fi (no cable, Android 11 or newer)"
 - "Later": stop here; it's saved.
+
+If the phone connection tool is missing (`android_status.missing` has "Android
+tools (adb)"): say "I need one small tool from Google to talk to your phone." →
+"Download it" / "Not now", then `node scripts/setup-check.js --fix`.
 
 First, the same for both (send as a short numbered list, then ask "Done?"
 with "Done" / "I'm stuck"):
@@ -75,5 +85,5 @@ change, reset or uninstall anything on their phone.
 
 ## 4. Finish
 `node scripts/devices.js show` → relay its "You can test: …" line in one
-sentence. If something still needs installing on the computer (from
-`platform.js` `notes`), add: "Type /qa-setup to finish setting up <thing>."
+sentence. If something still needs installing on the computer (❌
+lines of `node scripts/setup-check.js`), add: "Type /qa-setup to finish setting up <thing>."

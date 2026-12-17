@@ -197,4 +197,46 @@ function lintDir(dir, { root, full } = {}) {
   return lintFiles(flowFilesIn(dir), { root: root || dir, full });
 }
 
-module.exports = { lintText, lintFiles, lintDir, flowFilesIn, parseFlow, TEST_ACCOUNT_TEXT };
+// Steps that wipe the app's data or the phone's saved passwords. Refused for an
+// app that was already on the phone (it may be somebody's own, logged-in app).
+function findWipes(node, ctx, baseDir) {
+  if (node === 'clearState' || node === 'clearKeychain') ctx.problems.push(`"${node}" would wipe the app's data on the phone`);
+  else if (Array.isArray(node)) node.forEach((x) => findWipes(x, ctx, baseDir));
+  else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) {
+      if ((k === 'clearState' || k === 'clearKeychain') && v !== false) ctx.problems.push(`"${k}" would wipe the app's data on the phone`);
+      else if ((k === 'runFlow' || k === 'file') && typeof v === 'string') wipesInFile(path.resolve(baseDir, v), ctx);
+      else if (v && typeof v === 'object') findWipes(v, ctx, baseDir);
+    }
+  }
+}
+
+function wipesInText(text, ctx, baseDir) {
+  try {
+    const { config, commands } = parseFlow(text);
+    findWipes([config.onFlowStart, config.onFlowComplete, commands], ctx, baseDir);
+  } catch (e) {
+    ctx.problems.push(`can't read this flow (${e.message})`);
+  }
+}
+
+function wipesInFile(file, ctx) {
+  if (ctx.seen.has(file)) return;
+  ctx.seen.add(file);
+  if (/\.js$/i.test(file)) return;
+  try {
+    wipesInText(fs.readFileSync(file, 'utf8'), ctx, path.dirname(file));
+  } catch {
+    ctx.problems.push(`${path.basename(file)}: file not found`);
+  }
+}
+
+// { text, baseDir } or { files } → list of problems ([] = the data is safe).
+function wipes({ text, baseDir, files }) {
+  const ctx = { problems: [], seen: new Set() };
+  if (text !== undefined) wipesInText(text, ctx, baseDir);
+  for (const f of files || []) wipesInFile(path.resolve(f), ctx);
+  return ctx.problems;
+}
+
+module.exports = { wipes, lintText, lintFiles, lintDir, flowFilesIn, parseFlow, TEST_ACCOUNT_TEXT };

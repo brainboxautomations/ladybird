@@ -16,9 +16,8 @@ Arguments given: `$ARGUMENTS`
   (`caps.android` / `caps.iphone` true = Android / iPhone testing is ready here;
   `caps.iphone` is only ever true on a Mac).
 - `node scripts/status.js --quiet` → clears out dead entries.
-- `node scripts/devices.js show --json` → which phones the QA has. If no
-  answers are saved yet (`profile: null`), do the **/qa-devices** steps first
-  (`.claude/skills/qa-devices/SKILL.md`), then continue here.
+- `node scripts/devices.js show --json` → which phones the QA has (may be
+  `profile: null`). **Don't ask about phones yet**: websites don't need them.
 - If `node_modules/` is missing, say "One-time setup first…" and run
   `node scripts/setup-check.js --fix`.
 
@@ -26,14 +25,21 @@ Arguments given: `$ARGUMENTS`
 Use AskUserQuestion, short options, recommended first. Ask 1 and 2 together,
 then 3 and 4 together.
 
+**Phone app?** Only if the chosen project is `android`, `ios` or `mixed` and
+`profile` is null: between 2 and 3, do the **/qa-devices** steps
+(`.claude/skills/qa-devices/SKILL.md`), then run
+`node scripts/setup-check.js` and show only its ❌ lines. Offer "Fix what you can" /
+"I'll do it later" → `node scripts/setup-check.js --fix`. Never ask for Android Studio or
+Xcode unless they chose a virtual phone.
+
 1. **Which project?** — every project from `node scripts/project.js list --json`
    (up to 3 most recent) + **"Add a new project"**. (Other is always available.)
 2. **Where should I test it?**
    - "On this computer (local)" — only if the project can start locally
      (websites with code only; never for a website added by its address)
    - "Staging" — only if `urls.staging` is set, otherwise offer "Staging (I'll give you the address)".
-     For a phone app, staging = a test build from the developers (Android: APK;
-     iPhone simulator: a simulator build; own iPhone: TestFlight).
+     For a phone app call it **"A test version"**: one already on the phone
+     (Android test version, iPhone TestFlight), an APK, or a simulator build.
    - "Production (look-only)" — explain: "the live site/app: I'll only look, never submit anything".
      On an iPhone simulator, production means a simulator build of the live
      app (the App Store app can't run on a simulator). In guided testing on
@@ -41,8 +47,10 @@ then 3 and 4 together.
 3. **What should I test?** (multiSelect) — only what `platform.js` says is
    possible AND makes sense for the project type:
    - "The website (click through it)" → e2e (projects with a website)
-   - "The Android app (tap through it)" → android — only if `caps.android` is
-     true and the project is `android`/`mixed` (or has `app_id.android`)
+   - "The Android app (tap through it)" → android — if the project is
+     `android`/`mixed` (or has `app_id.android`) and either `caps.android` is true
+     or the only thing in `android_status.missing` is a phone and the saved
+     answers say they have one (you connect it in step 4a)
    - "The iPhone app on a simulator (automatic)" → ios — only if
      `caps.iphone` is true and the project is `ios`/`mixed` (or has `app_id.ios`)
    - "The iPhone app on my iPhone (I guide, you tap)" → ios-guided — if the
@@ -70,7 +78,7 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
 1. Ask **"What do you want to test?"** →
    - "A website: I'll paste its address" (recommended: no GitHub needed)
    - "A website or app: I have its code address (GitHub/GitLab)"
-   - "A phone app: build files or the store app"
+   - "A phone app: it's on my phone, or I have a file" (no code needed)
    If they already pasted something, skip the question: a normal web address
    (https://shop.com, staging.shop.com/login) is a website; a github.com /
    gitlab.com / bitbucket.org "owner/project" address or one ending in .git is code.
@@ -98,9 +106,9 @@ list allowed), `--quick` = smoke, `--keep` = keep it running afterwards.
      this project." → "I'll ask a developer for access" / "Test the website by
      its address instead". (Developers: add that account with **Read** access.)
    - anything else: relay the 👉 next step.
-4. **Phone app without code:** ask for a short name and, if known, the Play Store link
-   (the Android app id is the part after `id=`). The iPhone app id is read
-   from its build later:
+4. **Phone app without code:** ask only for a short name. The app id is found
+   later from the phone (4a) or the build: never ask the QA for one. If they
+   paste a Play Store link, the id is the part after `id=`:
    `node scripts/project.js add-app <name> [--android-id com.company.app] [--ios-id com.company.app]`.
 5. Explain what was detected in plain words and confirm with AskUserQuestion:
    "It's a Next.js website that starts with `npm run dev`. Is that right?"
@@ -191,22 +199,37 @@ account, never a real customer's. I will never buy or pay anything." Then ask:
 3. `node scripts/run.js set-device <dir> <serial>` — from now on only this
    device is used (a hook blocks the others).
 4. **The app:**
-   - **Staging (test build):** `node scripts/android.js builds <name> --json`.
+   Ask **"Where is the app?"** → "Already on the phone" (recommended) /
+   "I have an APK file" (test versions only; recommend it if `builds` has one).
+   - **Already on the phone** (test version or live app, no code or file needed):
+     1. "Open the app on your phone and leave it on the screen." → "It's open" /
+        "It's not installed" (live: install it from the Play Store; test version:
+        use the developers' invite link, or an APK).
+     2. `node scripts/android.js open-app --device <serial> --json` → confirm:
+        "I see **<app id>**, version <x>. Is that the one?" → "Yes" / "No, try again".
+     3. Test version with `store: true`: the live app and a test version look the
+        same here, so ask "Are you sure this is the **test version**, not the app
+        real customers use?" → "Yes, test version" / "It's the live app" /
+        "I'm not sure". For the last two make a new run with `--env prod` (and
+        set the device again).
+     4. `node scripts/android.js use-app <dir> <app id> --device <serial>`.
+     5. Ask "Is the app logged in?" → "With a test account" / "Logged out" /
+        "With my own account". Own account: say that Claude sees what's on the
+        screen and that testing can change things there, and suggest logging out
+        first. Go on only if they still want to.
+     Its data is never cleared and it's never reinstalled (both are blocked).
+   - **APK file (test version):** `node scripts/android.js builds <name> --json`.
      No build → tell the QA where to put it ("Ask the developers for an
      **APK** file and put it in `workspace/<name>/builds/`") and offer "I've
      added it" / "Test production instead" / "Stop here". An `.aab` or `.apks`
      file: explain it's a Play Store upload file and ask for an APK instead.
      Then `Installing the app…` → `node scripts/android.js install <name> --device <serial>`.
-   - **Production (Play Store app):** you need the app id. If
-     `app_id.android` is empty, ask for the Play Store link and save
-     `node scripts/project.js set <name> app_id.android <id>`. Check
-     `node scripts/android.js installed <name> --device <serial>`; if missing, ask
-     the QA to install it from the Play Store on that phone ("I've installed it" / "Stop here").
+   - **Production (the live app):** always "Already on the phone" above.
      Then ask with AskUserQuestion: "On the live app I'll only look around (and
      log in with the test account if you gave one). I won't buy, post, delete or
      change anything. OK?" → "Yes, go ahead" / "No, use a test build instead".
      On yes: `node scripts/run.js confirm-prod <dir>`.
-5. `Opening the app…` → `node scripts/android.js launch <name> --device <serial>`.
+5. `Opening the app…` → `node scripts/android.js launch <app id> --device <serial>`.
 
 ## 4b. iPhone: simulator and app (Mac only)
 1. **Which simulator?** `node scripts/ios.js devices --json`. Ask with

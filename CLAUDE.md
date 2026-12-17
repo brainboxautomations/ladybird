@@ -118,6 +118,7 @@ dashboard.html           index of all projects and latest reports
 | Android devices | `node scripts/android.js devices\|avds [--json]` |
 | Start a virtual phone | `node scripts/android.js start-emulator <avd> --project <name>` |
 | Install / open the app | `node scripts/android.js install <name> [apk]` · `installed\|launch <name>` (`--device <serial>`) |
+| App already on the phone | `node scripts/android.js open-app` (the app on the screen) · `use-app <run> <app-id>` (its data is never cleared) |
 | Phone screenshot | `node scripts/android.js screenshot <run>/screenshots/<name>.png` |
 | iPhone simulators (Mac) | `node scripts/ios.js devices\|start-simulator <name\|udid> --project <name>` |
 | iPhone app | `node scripts/ios.js builds\|install\|installed\|launch <name>` · `screenshot <file>` (`--device <udid>`) |

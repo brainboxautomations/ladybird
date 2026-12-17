@@ -2,7 +2,7 @@
 'use strict';
 // /qa-setup: check that this computer has everything Ladybird needs.
 //   node scripts/setup-check.js         check only, print ✅ / ❌ checklist
-//   node scripts/setup-check.js --fix   also install the Ladybird helpers and the test browser
+//   node scripts/setup-check.js --fix   also install the Ladybird helpers, the test browser and (for an Android phone) adb
 //   node scripts/setup-check.js --browsers   also install the Firefox and Safari engines
 //   node scripts/setup-check.js --json
 
@@ -94,44 +94,41 @@ add(
   ''
 );
 
+(async () => {
 // ---------- Phones ----------
 const caps = capabilities();
 const { FEATURES } = require('./platform');
-// Skip phone tools the QA said they don't need (/qa-devices answers).
+// Only check what the QA's own answers need (/qa-devices). No answers yet = no
+// phone tools on the list: websites need none of them.
 const prof = require('./lib/common').readJson(path.join(ROOT, '.qa', 'devices.json'), null);
-const needAndroid = FEATURES.android && (!prof || prof.phones.android || prof.virtual.android);
-const needIphoneSim = FEATURES.ios && isMac && (!prof || prof.virtual.iphone);
-const skipped = [];
-if (FEATURES.android && !needAndroid) skipped.push('Android (you said you don\'t test Android apps)');
-if (FEATURES.ios && isMac && !needIphoneSim) skipped.push('iPhone simulators (you said you don\'t want them)');
+const hasAndroid = !!(prof && prof.phones.android);
+const needAndroid = FEATURES.android && (hasAndroid || !!(prof && prof.virtual.android));
+const needIphoneSim = FEATURES.ios && isMac && !!(prof && prof.virtual.iphone);
 if (needAndroid) {
   const A = require('./lib/android');
+  const studio = 'Install Android Studio from https://developer.android.com/studio, open it once and click through the setup wizard (Standard), then reopen the Claude app.';
 
-  const sdk = A.sdkRoot();
-  add(
-    'Android',
-    'Android Studio / SDK',
-    !!sdk,
-    sdk || 'not found',
-    'Install Android Studio from https://developer.android.com/studio, open it once and click through the setup wizard (Standard), then reopen the Claude app.'
-  );
+  // Their own phone: adb is enough. Android Studio is only for virtual phones.
+  if (!hasAndroid) add('Android', 'Android Studio (for a virtual phone)', !!A.emulatorPath(), A.emulatorPath() ? 'installed' : 'not found', `${studio} Have an Android phone? Type /qa-devices instead: a wired phone doesn't need this.`);
 
+  let problem = '';
+  if (!A.adbPath() && args.fix) {
+    console.log('Downloading the phone connection tool from Google (one time, about 15 MB)…');
+    problem = await A.installAdb();
+  }
   const adb = A.adbPath();
-  add('Android', 'Android device tools (adb)', !!adb, adb ? 'installed' : 'not found', 'In Android Studio: Settings → Languages & Frameworks → Android SDK → SDK Tools → tick "Android SDK Platform-Tools" → Apply.');
+  add('Android', 'Phone connection tool (adb)', !!adb, adb ? 'installed' : problem || 'not found', problem ? 'Check the internet connection, then type /qa-setup and say "fix it" again.' : 'Type /qa-setup and say "fix it": I will download it for you (small, from Google).');
 
   const devices = adb ? A.devices() : [];
   const ready = devices.filter((d) => d.ready);
   const avds = A.emulatorPath() ? A.avds() : [];
   const notReady = devices.find((d) => !d.ready);
-  add(
-    'Android',
-    'A phone to test on',
-    ready.length > 0 || avds.length > 0,
+  const found =
     [ready.length && `${ready.length} connected`, avds.length && `${avds.length} virtual phone${avds.length === 1 ? '' : 's'}: ${avds.join(', ')}`].filter(Boolean).join(', ') ||
-      (notReady ? `a device is connected but ${A.deviceProblem(notReady) || 'not ready'}` : 'none yet'),
-    'Either create a virtual phone (Android Studio → Device Manager → "+" → Pixel → Next → Finish), or plug in an Android phone with USB debugging on (Settings → About phone → tap "Build number" 7 times → Developer options → USB debugging).'
-  );
-
+    (notReady ? `a device is connected but ${A.deviceProblem(notReady) || 'not ready'}` : '');
+  // An unplugged phone is normal: /qa helps connect it when it's needed.
+  if (hasAndroid) add('Android', 'Your Android phone', true, found || 'not plugged in now: I help you connect it when you test', '');
+  else add('Android', 'A virtual phone', ready.length > 0 || avds.length > 0, found || 'none yet', 'In Android Studio: Device Manager → "+" → Pixel → Next → Finish.');
 }
 if (needAndroid || needIphoneSim) {
   const { maestroPath, maestroVersion } = require('./lib/maestro');
@@ -202,7 +199,11 @@ for (const c of checks) {
   console.log(`  ${c.ok ? '✅' : '❌'} ${c.name}${c.detail ? ` — ${c.detail}` : ''}`);
   if (!c.ok && c.fix) console.log(`     👉 ${c.fix}`);
 }
-if (skipped.length) console.log(`\nNot checked: ${skipped.join('; ')}. Type /qa-devices to change that.`);
-if (caps.notes.length) console.log("\n" + caps.notes.map((n) => `ℹ️  ${n}`).join("\n"));
+if (!prof) console.log('\nPhone apps: nothing to install until you need it. Type /qa-devices, pick the phone you have, and I only ask for what it needs.');
+else if (prof.phones.iphone) console.log('\nYour iPhone: nothing to install. You tap, I guide you and write the report.');
 const missing = checks.filter((c) => !c.ok);
 console.log(missing.length ? `\n${missing.length} thing(s) missing. Follow the 👉 steps above.` : '\nAll set. Type /qa to start testing.');
+})().catch((e) => {
+  console.error(`❌ The check stopped: ${e.message}\n👉 Close and reopen the Claude app, then type /qa-setup again.`);
+  process.exit(1);
+});

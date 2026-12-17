@@ -65,9 +65,10 @@ function summary(p, caps) {
           iphone: yes(args.iphone) ?? !!old.phones.iphone,
         },
         virtual: {
-          android: yes(args['virtual-android']) ?? (old.virtual.android ?? true),
+          android: yes(args['virtual-android']) ?? (old.virtual.android ?? false),
+          // Virtual phones need big installs, so only when the QA asks for one.
           // iPhone simulators only exist on a Mac.
-          iphone: c.isMac ? yes(args['iphone-simulator']) ?? (old.virtual.iphone ?? true) : false,
+          iphone: c.isMac ? yes(args['iphone-simulator']) ?? (old.virtual.iphone ?? false) : false,
         },
         android_connection: args['android-connection'] || old.android_connection || null,
         saved_at: new Date().toISOString(),
@@ -82,7 +83,7 @@ function summary(p, caps) {
       // Waits for a REAL phone (not an emulator) to appear and be ready,
       // explaining each state on the way. Never touches other devices.
       const A = require('./lib/android');
-      if (!A.adbPath()) c.fail('The Android phone tools are not installed yet.', 'Type /qa-setup and follow the 👉 steps for Android.');
+      if (!A.adbPath()) c.fail('The Android phone tools are not installed yet.', 'Type /qa-setup and say "fix it": I will download them for you.');
       const t0 = Date.now();
       const limit = Number(args.timeout || 180) * 1000;
       const said = new Set();
@@ -118,7 +119,7 @@ function summary(p, caps) {
 
     case 'wifi-pair': {
       const A = require('./lib/android');
-      if (!A.adbPath()) c.fail('The Android phone tools are not installed yet.', 'Type /qa-setup and follow the 👉 steps for Android.');
+      if (!A.adbPath()) c.fail('The Android phone tools are not installed yet.', 'Type /qa-setup and say "fix it": I will download them for you.');
       const host = String(a1 || '').trim();
       const code = String(a2 || '').trim();
       if (!/^[\d.]+:\d+$/.test(host)) c.fail('That address doesn\'t look right.', 'On the phone: Wireless debugging → "Pair device with pairing code". Use the "IP address & Port" shown there, e.g. 192.168.1.20:37123.');

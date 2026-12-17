@@ -113,6 +113,10 @@ if (tool === 'Bash') {
       deny('Blocked: direct phone commands are not allowed while testing the live app. Use Maestro flows (they are checked first) or node scripts/android.js.');
     }
   }
+  if (/\badb(\.exe)?\b[^;&|]*\b(pm\s+clear|uninstall)\b/.test(cmd)) {
+    const ms = mobileSession();
+    if (ms && ms.app_source === 'installed') deny('Blocked: this app was already on the phone, so it is never removed and its data is never cleared.');
+  }
   // iPhone simulators: never wipe, delete, rename or shut them down directly
   // (some may be the QA's own). Ladybird's scripts do the safe parts.
   if (/\bsimctl\b[^;&|\n]*\b(erase|delete|shutdown|uninstall|unpair|rename|clone|create)\b/.test(cmd)) {
@@ -143,6 +147,19 @@ if (tool.startsWith('mcp__maestro__')) {
     deny(`This test uses the device ${ms.device}. Run phone flows only there (other connected devices may be personal ones).`);
   }
   const isProd = !ms || ms.environment === 'prod';
+  // An app that was already on the phone keeps its data (also on staging).
+  if (ms && (ms.app_source === 'installed' || (isProd && ms.platform === 'android'))) {
+    let wipes;
+    try {
+      const guard = require(path.join(ROOT, 'scripts', 'lib', 'flow-guard.js'));
+      const base = path.join(ms.run ? path.join(ROOT, ms.run) : ROOT, 'tests');
+      const files = [...(Array.isArray(ti.files) ? ti.files.map((f) => path.resolve(ROOT, f)) : []), ...(ti.dir ? guard.flowFilesIn(path.resolve(ROOT, ti.dir)) : [])];
+      wipes = guard.wipes({ text: ti.yaml, baseDir: base, files });
+    } catch (e) {
+      deny('I could not check this phone flow, so it was not run. Type /qa-setup to repair the helpers.');
+    }
+    if (wipes.length) deny(`Blocked: ${wipes[0]}. This app was already on the phone, so use plain "launchApp".`);
+  }
   if (!isProd) allow();
   if (!ms) deny('Start the phone test from /qa first (so I know which app and which place you are testing). Until then, phone actions follow the strict live-app rules.');
   if (!ms.prod_confirmed) deny('Phone tests on the LIVE app need the QA\'s OK first: ask them, then run node scripts/run.js confirm-prod <run>.');

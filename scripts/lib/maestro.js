@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { isWindows } = require('./common');
+const { ROOT, isWindows } = require('./common');
 
 function maestroPath() {
   const home = os.homedir();
@@ -27,5 +27,9 @@ function maestroVersion() {
   const lines = (r.stdout || '').trim().split(/\r?\n/);
   return r.status === 0 ? lines[lines.length - 1] : '';
 }
+
+// Maestro looks for adb by name: let it find Ladybird's own copy too.
+const ownTools = path.join(ROOT, '.qa', 'tools', 'platform-tools');
+if (fs.existsSync(ownTools)) process.env.PATH = `${process.env.PATH || ''}${path.delimiter}${ownTools}`;
 
 module.exports = { maestroPath, maestroVersion };
